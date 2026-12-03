@@ -1,0 +1,156 @@
+<!-- SPDX-FileCopyrightText: 2026 The TotalDrop Contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 442" width="1200" height="442" role="img" aria-labelledby="eco-title eco-desc">
+  <title id="eco-title">TotalDrop Modular 1-Platform-1-Repository Architecture</title>
+  <desc id="eco-desc">Organization map of standalone TotalDrop repositories separated by core, security verification, desktop, CLI, BSD, mobile, tablet, wearable, TV, spatial computing, and web governance.</desc>
+
+  <rect x="0.5" y="0.5" width="1199" height="441" rx="16" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+
+  <text x="32" y="36" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" fill="#F2F4F8">MODULAR 1-PLATFORM-1-REPO ARCHITECTURE — CLEAR OWNERSHIP &amp; ISOLATED CI</text>
+  <text x="1168" y="36" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#6E788E">TRACKED ON PROJECT #1 KANBAN</text>
+
+  <g>
+    <rect x="32" y="62" width="216" height="328" rx="12" fill="#161922" stroke="#262C3A" stroke-width="1"/>
+    <rect x="32" y="62" width="216" height="32" rx="12" fill="#1C202B"/>
+    <rect x="32" y="82" width="216" height="12" fill="#1C202B"/>
+    <line x1="32" y1="94" x2="248" y2="94" stroke="#262C3A" stroke-width="1"/>
+    <text x="46" y="83" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F2F4F8">CORE &amp; SECURITY</text>
+    <rect x="42" y="104" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="54" cy="118" r="3.5" fill="#34D399"/>
+    <text x="64" y="121" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-core</text>
+    <text x="64" y="135" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Rust TD0 · l10n · Docs</text>
+    <rect x="42" y="150" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="54" cy="164" r="3.5" fill="#FBBF24"/>
+    <text x="64" y="167" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-formal</text>
+    <text x="64" y="181" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Tamarin Prover Proofs</text>
+    <rect x="42" y="196" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="54" cy="210" r="3.5" fill="#FBBF24"/>
+    <text x="64" y="213" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-fuzz</text>
+    <text x="64" y="227" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Continuous cargo-fuzz</text>
+    <rect x="42" y="242" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="54" cy="256" r="3.5" fill="#34D399"/>
+    <text x="64" y="259" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-servers</text>
+    <text x="64" y="273" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Rendezvous &amp; Relay</text>
+  </g>
+  <g>
+    <rect x="262" y="62" width="216" height="328" rx="12" fill="#161922" stroke="#262C3A" stroke-width="1"/>
+    <rect x="262" y="62" width="216" height="32" rx="12" fill="#1C202B"/>
+    <rect x="262" y="82" width="216" height="12" fill="#1C202B"/>
+    <line x1="262" y1="94" x2="478" y2="94" stroke="#262C3A" stroke-width="1"/>
+    <text x="276" y="83" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F2F4F8">DESKTOP &amp; CLI</text>
+    <rect x="272" y="104" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="284" cy="118" r="3.5" fill="#34D399"/>
+    <text x="294" y="121" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-linux</text>
+    <text x="294" y="135" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Qt 6 Wayland · SteamOS</text>
+    <rect x="272" y="150" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="284" cy="164" r="3.5" fill="#7DB4FF"/>
+    <text x="294" y="167" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-windows</text>
+    <text x="294" y="181" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">WinUI 3 Native AOT</text>
+    <rect x="272" y="196" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="284" cy="210" r="3.5" fill="#7DB4FF"/>
+    <text x="294" y="213" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-macos</text>
+    <text x="294" y="227" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">SwiftUI 6 / AppKit</text>
+    <rect x="272" y="242" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="284" cy="256" r="3.5" fill="#FBBF24"/>
+    <text x="294" y="259" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-cli</text>
+    <text x="294" y="273" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Universal Rust CLI</text>
+    <rect x="272" y="288" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="284" cy="302" r="3.5" fill="#FBBF24"/>
+    <text x="294" y="305" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-freebsd</text>
+    <text x="294" y="319" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">FreeBSD Ports &amp; pkg</text>
+    <rect x="272" y="334" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="284" cy="348" r="3.5" fill="#FBBF24"/>
+    <text x="294" y="351" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-openbsd</text>
+    <text x="294" y="365" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">OpenBSD Ports &amp; pkg</text>
+  </g>
+  <g>
+    <rect x="492" y="62" width="216" height="328" rx="12" fill="#161922" stroke="#262C3A" stroke-width="1"/>
+    <rect x="492" y="62" width="216" height="32" rx="12" fill="#1C202B"/>
+    <rect x="492" y="82" width="216" height="12" fill="#1C202B"/>
+    <line x1="492" y1="94" x2="708" y2="94" stroke="#262C3A" stroke-width="1"/>
+    <text x="506" y="83" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F2F4F8">MOBILE &amp; TABLET</text>
+    <rect x="502" y="104" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="514" cy="118" r="3.5" fill="#34D399"/>
+    <text x="524" y="121" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-android</text>
+    <text x="524" y="135" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Material 3 Expressive</text>
+    <rect x="502" y="150" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="514" cy="164" r="3.5" fill="#FBBF24"/>
+    <text x="524" y="167" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-ios</text>
+    <text x="524" y="181" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">SwiftUI 6 · Share Ext.</text>
+    <rect x="502" y="196" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="514" cy="210" r="3.5" fill="#FBBF24"/>
+    <text x="524" y="213" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-ipados</text>
+    <text x="524" y="227" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Multitasking · Drag&amp;Drop</text>
+    <rect x="502" y="248" width="196" height="128" rx="8" fill="#1C202B" stroke="#262C3A" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="514" y="272" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700" fill="#7DB4FF">SHARED INVARIANTS</text>
+    <text x="514" y="294" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">· Zero crypto in UI layers</text>
+    <text x="514" y="314" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">· 35 languages (4 RTL)</text>
+    <text x="514" y="334" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">· 16 KB ELF &amp; XCFramework</text>
+    <text x="514" y="354" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">· Sigstore + SHA256SUMS</text>
+  </g>
+  <g>
+    <rect x="722" y="62" width="216" height="328" rx="12" fill="#161922" stroke="#262C3A" stroke-width="1"/>
+    <rect x="722" y="62" width="216" height="32" rx="12" fill="#1C202B"/>
+    <rect x="722" y="82" width="216" height="12" fill="#1C202B"/>
+    <line x1="722" y1="94" x2="938" y2="94" stroke="#262C3A" stroke-width="1"/>
+    <text x="736" y="83" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F2F4F8">WEARABLE · TV · SPATIAL</text>
+    <rect x="732" y="104" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="744" cy="118" r="3.5" fill="#FBBF24"/>
+    <text x="754" y="121" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-wearos</text>
+    <text x="754" y="135" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Google Wear OS M3</text>
+    <rect x="732" y="150" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="744" cy="164" r="3.5" fill="#FBBF24"/>
+    <text x="754" y="167" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-android-tv</text>
+    <text x="754" y="181" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Compose for TV</text>
+    <rect x="732" y="196" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="744" cy="210" r="3.5" fill="#FBBF24"/>
+    <text x="754" y="213" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-watchos</text>
+    <text x="754" y="227" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Apple watchOS SwiftUI</text>
+    <rect x="732" y="242" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="744" cy="256" r="3.5" fill="#FBBF24"/>
+    <text x="754" y="259" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-tvos</text>
+    <text x="754" y="273" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Apple tvOS SwiftUI</text>
+    <rect x="732" y="288" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="744" cy="302" r="3.5" fill="#FBBF24"/>
+    <text x="754" y="305" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-visionos</text>
+    <text x="754" y="319" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Apple visionOS Spatial</text>
+  </g>
+  <g>
+    <rect x="952" y="62" width="216" height="328" rx="12" fill="#161922" stroke="#262C3A" stroke-width="1"/>
+    <rect x="952" y="62" width="216" height="32" rx="12" fill="#1C202B"/>
+    <rect x="952" y="82" width="216" height="12" fill="#1C202B"/>
+    <line x1="952" y1="94" x2="1168" y2="94" stroke="#262C3A" stroke-width="1"/>
+    <text x="966" y="83" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F2F4F8">WEB &amp; GOVERNANCE</text>
+    <rect x="962" y="104" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="974" cy="118" r="3.5" fill="#34D399"/>
+    <text x="984" y="121" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-site</text>
+    <text x="984" y="135" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">totaldrop.app (35 Langs)</text>
+    <rect x="962" y="150" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="974" cy="164" r="3.5" fill="#34D399"/>
+    <text x="984" y="167" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop</text>
+    <text x="984" y="181" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Flagship Release Hub</text>
+    <rect x="962" y="196" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="974" cy="210" r="3.5" fill="#34D399"/>
+    <text x="984" y="213" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">.github</text>
+    <text x="984" y="227" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Org Policy &amp; Kanban #1</text>
+    <rect x="962" y="242" width="196" height="38" rx="8" fill="#0F1116" stroke="#262C3A" stroke-width="1"/>
+    <circle cx="974" cy="256" r="3.5" fill="#6E788E"/>
+    <text x="984" y="259" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#F2F4F8">totaldrop-web-wasm</text>
+    <text x="984" y="273" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#9BA5B8">Reserved / Not planned</text>
+  </g>
+
+  <!-- Legend -->
+  <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#9BA5B8">
+    <circle cx="40" cy="416" r="4.5" fill="#34D399"/>
+    <text x="52" y="420">Shipped Beta / Production</text>
+
+    <circle cx="268" cy="416" r="4.5" fill="#7DB4FF"/>
+    <text x="280" y="420">Active Platform Development</text>
+
+    <circle cx="514" cy="416" r="4.5" fill="#FBBF24"/>
+    <text x="526" y="420">Standalone Bootstrap / Open Contributor Roles</text>
+
+    <circle cx="892" cy="416" r="4.5" fill="#6E788E"/>
+    <text x="904" y="420">Reserved / Not Planned (T9)</text>
+  </g>
+</svg>
