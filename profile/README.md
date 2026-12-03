@@ -14,9 +14,9 @@ Free and open source · Post-quantum end-to-end encrypted · Accountless by defa
 
 ---
 
-## Modular Ecosystem (11 Repositories · 53 Active Sub-Platform × CPU Targets)
+## Modular Ecosystem (12 Repositories · 57 Active Sub-Platform × CPU Targets)
 
-All engineering, issues, pull requests, code reviews, and documentation across `totaldrop-app` run **100% in English** ([ADR 0019](https://github.com/totaldrop-app/totaldrop-core/blob/main/docs/decisions/0019-english-by-default.md), [ADR 0020](https://github.com/totaldrop-app/totaldrop-core/blob/main/docs/decisions/0020-modular-subplatform-matrix.md)). The `53` active target count covers client repositories only (`linux` 16 + `android` 10 + `windows` 6 + `macos` 6 + `ios-tvos` 6 + `cli-bsd` 9), excluding `totaldrop-core` and `totaldrop-servers`.
+All engineering, issues, pull requests, code reviews, and documentation across `totaldrop-app` run **100% in English** ([ADR 0019](https://github.com/totaldrop-app/totaldrop-core/blob/main/docs/decisions/0019-english-by-default.md), [ADR 0020](https://github.com/totaldrop-app/totaldrop-core/blob/main/docs/decisions/0020-modular-subplatform-matrix.md)). The `57` active target count covers client repositories only (`linux` 16 + `android` 10 + `wearos` 4 + `windows` 6 + `macos` 6 + `ios-tvos` 6 + `cli-bsd` 9), excluding `totaldrop-core` and `totaldrop-servers`.
 
 | Repository | Scope | Sub-Platform Formats & CPU Architectures |
 | :--- | :--- | :--- |
@@ -26,6 +26,7 @@ All engineering, issues, pull requests, code reviews, and documentation across `
 | **[totaldrop-site](https://github.com/totaldrop-app/totaldrop-site)** | `totaldrop.app` static site, 35-language URLs & privacy policy | Cloudflare Pages (`totaldrop.app`) |
 | **[totaldrop-linux](https://github.com/totaldrop-app/totaldrop-linux)** | Native Qt 6 / Wayland desktop client & file-manager menus | `deb`, `rpm`, `tar.gz`, `arch` (`x86_64`, `arm64`, `riscv64`) · `flatpak`, `appimage` (`x86_64`, `arm64`) |
 | **[totaldrop-android](https://github.com/totaldrop-app/totaldrop-android)** | Android (Material 3 Expressive) & Android TV client | `play-aab` · `fdroid-apk`, `split-apk`, `tv-apk` (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
+| **[totaldrop-wearos](https://github.com/totaldrop-app/totaldrop-wearos)** | Native Jetpack Compose Material 3 Google Wear OS client (shared `app.totaldrop` Play listing) | `wear-play-aab` (`universal`) · `wear-apk` (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
 | **[totaldrop-windows](https://github.com/totaldrop-app/totaldrop-windows)** | Native WinUI 3 client over Rust IPC/FFI bridge | `msix`, `winget`, `portable-zip` (`x86_64`, `arm64`) |
 | **[totaldrop-macos](https://github.com/totaldrop-app/totaldrop-macos)** | Native SwiftUI 6 / AppKit macOS client | `dmg`, `pkg`, `homebrew` (`arm64`, `x86_64`) |
 | **[totaldrop-ios-tvos](https://github.com/totaldrop-app/totaldrop-ios-tvos)** | Native SwiftUI 6 iOS, iPadOS & tvOS client + Share Extension | `ios-ipa`, `tvos-ipa` (`arm64`, `sim-arm64`, `sim-x86_64`) |
