@@ -8,13 +8,20 @@ body:
     attributes:
       label: Operating System Family
       options:
-        - Linux (deb, rpm, tar.gz, arch, flatpak, appimage)
-        - Windows (msix, winget, portable-zip)
-        - macOS (dmg, pkg, homebrew)
-        - Android & Android TV (play-aab, fdroid-apk, split-apk, tv-apk)
-        - iOS, iPadOS & tvOS (ios-ipa, tvos-ipa)
-        - CLI & BSD (static-tar.gz, freebsd-pkg, openbsd-pkg)
-        - Web (wasm32-simd128, wasm32-baseline)
+        - Linux & SteamOS (totaldrop-linux: deb, rpm, tar.gz, arch, flatpak, appimage)
+        - Windows (totaldrop-windows: msix, winget, portable-zip)
+        - macOS (totaldrop-macos: dmg, pkg, homebrew)
+        - Universal CLI (totaldrop-cli: static-tar.gz)
+        - FreeBSD (totaldrop-freebsd: freebsd-pkg)
+        - OpenBSD (totaldrop-openbsd: openbsd-pkg)
+        - Android (totaldrop-android: play-aab, fdroid-apk, split-apk)
+        - Android TV (totaldrop-android-tv: tv-apk, tv-aab)
+        - Wear OS (totaldrop-wearos: wearos-aab, wearos-apk)
+        - Apple iOS (totaldrop-ios: ios-ipa)
+        - Apple iPadOS (totaldrop-ipados: ipados-ipa)
+        - Apple tvOS (totaldrop-tvos: tvos-ipa)
+        - Apple watchOS (totaldrop-watchos: watchos-app)
+        - Apple visionOS (totaldrop-visionos: visionos-ipa)
     validations:
       required: true
   - type: dropdown
@@ -24,9 +31,9 @@ body:
       options:
         - x86_64
         - arm64 / aarch64 / arm64-v8a
+        - arm64_32 (watchOS)
         - riscv64 / riscv64gc
         - armeabi-v7a / armv7
-        - wasm32
     validations:
       required: true
   - type: textarea

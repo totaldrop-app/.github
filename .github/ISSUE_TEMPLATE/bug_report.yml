@@ -13,23 +13,32 @@ body:
       label: Platform / Repository
       options:
         - Core / Protocol / Cryptography (totaldrop-core)
-        - Linux Desktop (totaldrop-linux)
-        - Android / Android TV (totaldrop-android)
+        - Formal Proofs / Tamarin (totaldrop-formal)
+        - Continuous Fuzzing (totaldrop-fuzz)
+        - Rendezvous / Relay Servers (totaldrop-servers)
+        - Linux Desktop & SteamOS (totaldrop-linux)
         - Windows (totaldrop-windows)
         - macOS (totaldrop-macos)
-        - iOS / iPadOS / tvOS (totaldrop-ios-tvos)
-        - CLI / FreeBSD / OpenBSD (totaldrop-cli-bsd)
-        - Web WASM (totaldrop-web-wasm)
-        - Rendezvous / Relay Servers (totaldrop-servers)
+        - Universal CLI (totaldrop-cli)
+        - FreeBSD (totaldrop-freebsd)
+        - OpenBSD (totaldrop-openbsd)
+        - Android Phone / Tablet / Foldable (totaldrop-android)
+        - Android TV / Google TV (totaldrop-android-tv)
+        - Google Wear OS (totaldrop-wearos)
+        - Apple iOS (totaldrop-ios)
+        - Apple iPadOS (totaldrop-ipados)
+        - Apple tvOS (totaldrop-tvos)
+        - Apple watchOS (totaldrop-watchos)
+        - Apple visionOS (totaldrop-visionos)
         - Website totaldrop.app (totaldrop-site)
-        - Tamarin / Fuzzing (totaldrop-formal-fuzz)
+        - Flagship Release Hub (totaldrop)
     validations:
       required: true
   - type: input
     id: subplatform_arch
     attributes:
       label: Sub-Platform Format & CPU Architecture
-      description: "Example: deb / riscv64, flatpak / arm64, msix / x86_64, play-aab / arm64-v8a, wasm32-simd128"
+      description: "Example: deb / riscv64, flatpak / arm64, msix / x86_64, play-aab / arm64-v8a, ios-ipa / arm64, wearos-aab / arm64-v8a"
       placeholder: "deb / x86_64"
     validations:
       required: true
