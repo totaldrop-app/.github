@@ -38,7 +38,8 @@ these rules without exception:
    - Untrusted strings (filenames, peer labels, errors) must be sanitized against
      control and Bidi characters before terminal or UI rendering.
    - Every new wire/manifest/IPC parser requires unit tests for specific error
-     variants and a `cargo-fuzz` harness in `totaldrop-formal-fuzz`.
+     variants and a `cargo-fuzz` harness in `totaldrop-fuzz` (or legacy
+     `totaldrop-formal-fuzz` until migration completes).
 
 4. **Sub-Platform × CPU Isolation (`ADR 0020`):**
    - Keep every `subplatforms/<format>/<arch>/` recipe reproducible
@@ -57,10 +58,13 @@ these rules without exception:
        checks defined in `.github/workflows/ci.yml`, plus
        `python3 -m unittest discover -s tools -p "test_*.py" -v`.
    - **In Rust workspace repositories (`totaldrop`, `totaldrop-core`, `totaldrop-servers`,
-     `totaldrop-linux`, `totaldrop-android`, `totaldrop-cli-bsd`, `totaldrop-formal-fuzz`,
-     `totaldrop-windows`, `totaldrop-macos`, `totaldrop-ios-tvos`, and reserved
-     `totaldrop-web-wasm` — each carries a root `Cargo.toml` workspace for core or
-     FFI crates; `totaldrop-site` and `totaldrop-app/.github` are non-Rust repos):**
+     `totaldrop-linux`, `totaldrop-android`, `totaldrop-cli`, `totaldrop-bsd`,
+     `totaldrop-fuzz`, `totaldrop-windows`, `totaldrop-macos`, `totaldrop-ios`,
+     `totaldrop-tvos`, `totaldrop-watchos`, `totaldrop-visionos`, legacy combined
+     `totaldrop-cli-bsd`, `totaldrop-formal-fuzz`, `totaldrop-ios-tvos` until
+     migration completes, and reserved `totaldrop-web-wasm` — each carries a root
+     `Cargo.toml` workspace for core or FFI crates; `totaldrop-formal`,
+     `totaldrop-site`, and `totaldrop-app/.github` are non-Rust repos):**
      - `cargo fmt --all -- --check`
      - `cargo clippy --workspace --all-targets --locked -- -D warnings`
      - `cargo test --workspace --locked`
