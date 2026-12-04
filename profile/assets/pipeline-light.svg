@@ -1,62 +1,92 @@
 <!-- SPDX-FileCopyrightText: 2026 The TotalDrop Contributors -->
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 254" width="1200" height="254" role="img" aria-labelledby="pipe-title pipe-desc">
-  <title id="pipe-title">TotalDrop TD0 Cryptographic Transfer Pipeline</title>
-  <desc id="pipe-desc">Four-stage end-to-end encrypted transfer flow from CPace PAKE through an introduction-only rendezvous server, Noise XXpsk3 plus ML-KEM-768 hybrid post-quantum handshake, to ChaCha20-Poly1305 STREAM with BLAKE3.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 264" width="1200" height="264" role="img" aria-labelledby="pipe-title pipe-desc">
+  <title id="pipe-title">TotalDrop TD0 Monochrome Cryptographic Transfer Pipeline</title>
+  <desc id="pipe-desc">Four-stage end-to-end encrypted transfer flow from CPace PAKE through introduction-only rendezvous, Noise XXpsk3 plus ML-KEM-768 hybrid post-quantum handshake, to ChaCha20-Poly1305 STREAM with BLAKE3.</desc>
 
-  <rect x="0.5" y="0.5" width="1199" height="253" rx="16" fill="#F7F7F5" stroke="#DCDCD4" stroke-width="1"/>
-
-  <text x="36" y="36" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" fill="#14161D">HOW A TRANSFER WORKS — TD0 ZERO-KNOWLEDGE PIPELINE</text>
-  <text x="1164" y="36" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#6C7385">100% RUST PROTOCOL CORE · NO UNENCRYPTED REMOTE TRANSPORT</text>
-
-  <g>
-    <rect x="36" y="58" width="258" height="148" rx="12" fill="#FFFFFF" stroke="#C7C7BD" stroke-width="1"/>
-    <text x="54" y="86" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#1E47B8">01</text>
-    <text x="78" y="86" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#14161D">ONE-TIME CODE</text>
-    <rect x="54" y="98" width="222" height="24" rx="6" fill="#EAF0FF"/>
-    <text x="64" y="114" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#1E47B8">CPace PAKE</text>
-    <text x="54" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#14161D">Short code (7-harbor-rocket)</text>
-    <text x="54" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#4B5263">or QR · 1 online guess limit</text>
-    <text x="54" y="186" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F766E" font-weight="600">Zero offline brute force</text>
-  </g>  <g stroke="#1E47B8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="298" y1="132" x2="320" y2="132"/>
-    <polyline points="314,127 320,132 314,137"/>
-  </g>  <g>
-    <rect x="326" y="58" width="258" height="148" rx="12" fill="#FFFFFF" stroke="#C7C7BD" stroke-width="1"/>
-    <text x="344" y="86" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#1E47B8">02</text>
-    <text x="368" y="86" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#14161D">INTRO ONLY</text>
-    <rect x="344" y="98" width="222" height="24" rx="6" fill="#EAF0FF"/>
-    <text x="354" y="114" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#1E47B8">QUIC / Relay</text>
-    <text x="344" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#14161D">Rendezvous introduces peers</text>
-    <text x="344" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#4B5263">Direct IPv4/IPv6 QUIC first</text>
-    <text x="344" y="186" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F766E" font-weight="600">Encrypted relay fallback</text>
-  </g>  <g stroke="#1E47B8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="588" y1="132" x2="610" y2="132"/>
-    <polyline points="604,127 610,132 604,137"/>
-  </g>  <g>
-    <rect x="616" y="58" width="258" height="148" rx="12" fill="#FFFFFF" stroke="#C7C7BD" stroke-width="1"/>
-    <text x="634" y="86" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#1E47B8">03</text>
-    <text x="658" y="86" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#14161D">PQ HANDSHAKE</text>
-    <rect x="634" y="98" width="222" height="24" rx="6" fill="#EAF0FF"/>
-    <text x="644" y="114" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#1E47B8">Noise + ML-KEM</text>
-    <text x="634" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#14161D">Noise XXpsk3 + ML-KEM-768</text>
-    <text x="634" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#4B5263">Pinned TLS 1.3 raw pubkeys</text>
-    <text x="634" y="186" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F766E" font-weight="600">4-word SAS mutual check</text>
-  </g>  <g stroke="#1E47B8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="878" y1="132" x2="900" y2="132"/>
-    <polyline points="894,127 900,132 894,137"/>
-  </g>  <g>
-    <rect x="906" y="58" width="258" height="148" rx="12" fill="#FFFFFF" stroke="#C7C7BD" stroke-width="1"/>
-    <text x="924" y="86" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#1E47B8">04</text>
-    <text x="948" y="86" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#14161D">VERIFIED STREAM</text>
-    <rect x="924" y="98" width="222" height="24" rx="6" fill="#EAF0FF"/>
-    <text x="934" y="114" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#1E47B8">ChaCha20 + BLAKE3</text>
-    <text x="924" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#14161D">1 MiB authenticated chunks</text>
-    <text x="924" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#4B5263">Zeroize-on-drop key material</text>
-    <text x="924" y="186" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F766E" font-weight="600">Confined receiver sandbox</text>
+  <rect x="0.5" y="0.5" width="1199" height="263" rx="10" fill="#FAFAFA" stroke="#DCDCE3" stroke-width="1"/>
+  <g stroke="#A1A1AA" stroke-width="1" fill="none">
+    <line x1="8" y1="14" x2="20" y2="14"/><line x1="14" y1="8" x2="14" y2="20"/>
+    <line x1="1180" y1="14" x2="1192" y2="14"/><line x1="1186" y1="8" x2="1186" y2="20"/>
+    <line x1="8" y1="250" x2="20" y2="250"/><line x1="14" y1="244" x2="14" y2="256"/>
+    <line x1="1180" y1="250" x2="1192" y2="250"/><line x1="1186" y1="244" x2="1186" y2="256"/>
   </g>
 
-  <!-- Footer bar -->
-  <text x="36" y="232" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#4B5263">Default: zero accounts · Optional: serverless Ghost Ring (Ed25519 + ML-DSA-65, ADR 0013)</text>
-  <text x="1164" y="232" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#1E47B8">docs/protocol-v0.1-notes.md</text>
+  <text x="32" y="38" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700" fill="#09090B">WIRE // TD0 END-TO-END ENCRYPTED PIPELINE</text>
+  <text x="1168" y="38" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#8E8E98">100% RUST CORE · NO UNENCRYPTED REMOTE TRANSPORT</text>
+
+  <g>
+    <rect x="32" y="60" width="260" height="154" rx="8" fill="#FFFFFF" stroke="#A1A1AA" stroke-width="1"/>
+    <rect x="32" y="60" width="260" height="28" rx="8" fill="#F2F2F5"/>
+    <rect x="32" y="78" width="260" height="10" fill="#F2F2F5"/>
+    <line x1="32" y1="88" x2="292" y2="88" stroke="#DCDCE3" stroke-width="1"/>
+
+    <text x="46" y="79" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#8E8E98">[01]</text>
+    <text x="80" y="79" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#09090B">SHORT CODE</text>
+
+    <rect x="46" y="100" width="232" height="24" rx="4" fill="#ECECF1" stroke="#DCDCE3" stroke-width="1"/>
+    <text x="56" y="116" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#09090B">CPace PAKE</text>
+
+    <text x="48" y="148" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#27272A">code: 7-harbor-rocket / QR</text>
+    <text x="48" y="170" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#52525B">limit: 1 online guess</text>
+    <text x="48" y="192" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#09090B">offline brute-force: 0</text>
+  </g>  <g stroke="#52525B" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="296" y1="136" x2="318" y2="136"/>
+    <polyline points="312,131.5 318,136 312,140.5"/>
+  </g>  <g>
+    <rect x="324" y="60" width="260" height="154" rx="8" fill="#FFFFFF" stroke="#A1A1AA" stroke-width="1"/>
+    <rect x="324" y="60" width="260" height="28" rx="8" fill="#F2F2F5"/>
+    <rect x="324" y="78" width="260" height="10" fill="#F2F2F5"/>
+    <line x1="324" y1="88" x2="584" y2="88" stroke="#DCDCE3" stroke-width="1"/>
+
+    <text x="338" y="79" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#8E8E98">[02]</text>
+    <text x="372" y="79" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#09090B">INTRO ONLY</text>
+
+    <rect x="338" y="100" width="232" height="24" rx="4" fill="#ECECF1" stroke="#DCDCE3" stroke-width="1"/>
+    <text x="348" y="116" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#09090B">QUIC / E2EE Relay</text>
+
+    <text x="340" y="148" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#27272A">rendezvous: no own logs</text>
+    <text x="340" y="170" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#52525B">direct IPv4/IPv6 QUIC first</text>
+    <text x="340" y="192" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#09090B">encrypted relay fallback</text>
+  </g>  <g stroke="#52525B" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="588" y1="136" x2="610" y2="136"/>
+    <polyline points="604,131.5 610,136 604,140.5"/>
+  </g>  <g>
+    <rect x="616" y="60" width="260" height="154" rx="8" fill="#FFFFFF" stroke="#A1A1AA" stroke-width="1"/>
+    <rect x="616" y="60" width="260" height="28" rx="8" fill="#F2F2F5"/>
+    <rect x="616" y="78" width="260" height="10" fill="#F2F2F5"/>
+    <line x1="616" y1="88" x2="876" y2="88" stroke="#DCDCE3" stroke-width="1"/>
+
+    <text x="630" y="79" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#8E8E98">[03]</text>
+    <text x="664" y="79" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#09090B">PQ HANDSHAKE</text>
+
+    <rect x="630" y="100" width="232" height="24" rx="4" fill="#ECECF1" stroke="#DCDCE3" stroke-width="1"/>
+    <text x="640" y="116" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#09090B">Noise + ML-KEM-768</text>
+
+    <text x="632" y="148" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#27272A">XXpsk3 + FIPS 203 hybrid</text>
+    <text x="632" y="170" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#52525B">pinned raw TLS 1.3 pubkeys</text>
+    <text x="632" y="192" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#09090B">4-word SAS mutual check</text>
+  </g>  <g stroke="#52525B" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="880" y1="136" x2="902" y2="136"/>
+    <polyline points="896,131.5 902,136 896,140.5"/>
+  </g>  <g>
+    <rect x="908" y="60" width="260" height="154" rx="8" fill="#FFFFFF" stroke="#A1A1AA" stroke-width="1"/>
+    <rect x="908" y="60" width="260" height="28" rx="8" fill="#F2F2F5"/>
+    <rect x="908" y="78" width="260" height="10" fill="#F2F2F5"/>
+    <line x1="908" y1="88" x2="1168" y2="88" stroke="#DCDCE3" stroke-width="1"/>
+
+    <text x="922" y="79" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#8E8E98">[04]</text>
+    <text x="956" y="79" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#09090B">VERIFIED STREAM</text>
+
+    <rect x="922" y="100" width="232" height="24" rx="4" fill="#ECECF1" stroke="#DCDCE3" stroke-width="1"/>
+    <text x="932" y="116" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#09090B">ChaCha20 + BLAKE3</text>
+
+    <text x="924" y="148" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#27272A">1 MiB + 16B Poly1305 tag</text>
+    <text x="924" y="170" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#52525B">zeroize-on-drop secrets</text>
+    <text x="924" y="192" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#09090B">confined receiver sandbox</text>
+  </g>
+
+  <line x1="32" y1="230" x2="1168" y2="230" stroke="#DCDCE3" stroke-width="1"/>
+  <text x="32" y="249" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#52525B">DEFAULT: 0x00 ACCOUNTS · OPTIONAL: SERVERLESS GHOST RING (Ed25519 + ML-DSA-65 · ADR 0013)</text>
+  <text x="1168" y="249" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#27272A">docs/protocol-v0.1-notes.md</text>
 </svg>
