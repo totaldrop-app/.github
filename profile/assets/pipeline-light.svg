@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 254" width="1200" height="254" role="img" aria-labelledby="pipe-title pipe-desc">
   <title id="pipe-title">TotalDrop TD0 Cryptographic Transfer Pipeline</title>
-  <desc id="pipe-desc">Four-stage end-to-end encrypted transfer flow from CPace PAKE through zero-log rendezvous, Noise XXpsk3 plus ML-KEM-768 hybrid post-quantum handshake, to ChaCha20-Poly1305 STREAM with BLAKE3.</desc>
+  <desc id="pipe-desc">Four-stage end-to-end encrypted transfer flow from CPace PAKE through an introduction-only rendezvous server, Noise XXpsk3 plus ML-KEM-768 hybrid post-quantum handshake, to ChaCha20-Poly1305 STREAM with BLAKE3.</desc>
 
   <rect x="0.5" y="0.5" width="1199" height="253" rx="16" fill="#F7F7F5" stroke="#DCDCD4" stroke-width="1"/>
 
@@ -24,7 +24,7 @@
   </g>  <g>
     <rect x="326" y="58" width="258" height="148" rx="12" fill="#FFFFFF" stroke="#C7C7BD" stroke-width="1"/>
     <text x="344" y="86" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#1E47B8">02</text>
-    <text x="368" y="86" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#14161D">ZERO-LOG INTRO</text>
+    <text x="368" y="86" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#14161D">INTRO ONLY</text>
     <rect x="344" y="98" width="222" height="24" rx="6" fill="#EAF0FF"/>
     <text x="354" y="114" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#1E47B8">QUIC / Relay</text>
     <text x="344" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#14161D">Rendezvous introduces peers</text>

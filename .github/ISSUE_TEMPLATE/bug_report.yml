@@ -32,6 +32,9 @@ body:
         - Apple visionOS (totaldrop-visionos)
         - Website totaldrop.app (totaldrop-site)
         - Flagship Release Hub (totaldrop)
+        - Formal Proofs & Fuzzing — combined repo until migration completes (totaldrop-formal-fuzz)
+        - CLI & BSD — combined repo until migration completes (totaldrop-cli-bsd)
+        - Apple iOS & tvOS — combined repo until migration completes (totaldrop-ios-tvos)
     validations:
       required: true
   - type: input

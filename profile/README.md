@@ -18,7 +18,7 @@
 [![Linux](https://img.shields.io/github/v/release/totaldrop-app/totaldrop?filter=linux-v*&include_prereleases&style=flat-square&label=Linux&color=1E47B8)](https://github.com/totaldrop-app/totaldrop/releases?q=linux&expanded=true)
 [![Android](https://img.shields.io/badge/Android-closed%20beta-1E47B8?style=flat-square)](https://totaldrop.app/download/)
 [![Rust Core](https://img.shields.io/badge/Core-Rust%20%7C%20unsafe%20forbidden-0F766E?style=flat-square)](https://github.com/totaldrop-app/totaldrop-core)
-[![Formal Proofs](https://img.shields.io/badge/Tamarin-6%20Models%20%C2%B7%2061%20Lemmas-0F766E?style=flat-square)](https://github.com/totaldrop-app/totaldrop-formal)
+[![Formal Proofs](https://img.shields.io/badge/Tamarin-Formal%20Proofs-0F766E?style=flat-square)](https://github.com/totaldrop-app/totaldrop-formal)
 [![Languages](https://img.shields.io/badge/Interface-35%20Languages%20%284%20RTL%29-1E47B8?style=flat-square)](https://github.com/totaldrop-app/totaldrop-core/tree/main/l10n)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/totaldrop-app/totaldrop/badge)](https://scorecard.dev/viewer/?uri=github.com/totaldrop-app/totaldrop)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16332/badge)](https://www.bestpractices.dev/projects/16332)
@@ -34,14 +34,14 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/pipeline-dark.svg">
-  <img src="./assets/pipeline-light.svg" alt="TotalDrop TD0 Zero-Knowledge Pipeline: 01 One-Time Code with CPace PAKE, 02 Zero-Log Rendezvous and Direct QUIC or Encrypted Relay, 03 Hybrid Post-Quantum Noise XXpsk3 plus ML-KEM-768 Handshake with 4-word SAS, 04 ChaCha20-Poly1305 STREAM with BLAKE3." width="100%">
+  <img src="./assets/pipeline-light.svg" alt="TotalDrop TD0 Zero-Knowledge Pipeline: 01 One-Time Code with CPace PAKE, 02 Introduction-Only Rendezvous and Direct QUIC or Encrypted Relay, 03 Hybrid Post-Quantum Noise XXpsk3 plus ML-KEM-768 Handshake with 4-word SAS, 04 ChaCha20-Poly1305 STREAM with BLAKE3." width="100%">
 </picture>
 
 </div>
 
 1. **One short code, zero accounts:** The sender requests a one-time code (such as `7-harbor-rocket`) or shows a QR code. Optional **Ghost Ring** accounts for familiar devices stay strictly serverless on your own hardware ([ADR 0013](https://github.com/totaldrop-app/totaldrop-core/blob/main/docs/decisions/0013-ghost-ring-accounts.md)).
 2. **Online-only PAKE (`CPace`):** Eliminates offline dictionary brute force — an attacker gets a single online guess per transfer.
-3. **Direct QUIC first, zero-knowledge relay fallback:** A zero-log rendezvous server introduces peers and steps aside. When NAT or firewalls block direct UDP/QUIC, an encrypted relay forwards ciphertext it cannot read. Like any hosted endpoint, the server sees IP addresses and Cloudflare retains a request sample for at least 31 days ([privacy policy](https://totaldrop.app/privacy)).
+3. **Direct QUIC first, zero-knowledge relay fallback:** A rendezvous server that keeps no logs of its own introduces peers and steps aside. When NAT or firewalls block direct UDP/QUIC, an encrypted relay forwards ciphertext it cannot read. Like any hosted endpoint, the server sees IP addresses and Cloudflare retains a request sample for at least 31 days ([privacy policy](https://totaldrop.app/privacy)).
 4. **Post-quantum E2EE &amp; verified streaming:** Peers complete **Noise XXpsk3 + ML-KEM-768** over pinned TLS 1.3 raw public keys, confirm the same four verification words, and stream 1 MiB `ChaCha20-Poly1305` chunks authenticated with domain-separated `BLAKE3` into a strictly confined receiver directory.
 
 ---
@@ -82,7 +82,7 @@ Every platform, packaging format, formal verifier, and fuzzing suite lives in it
 | Category | Repository | Scope &amp; Stack | Stage |
 | :--- | :--- | :--- | :--- |
 | **Core** | **[totaldrop-core](https://github.com/totaldrop-app/totaldrop-core)** | Shared Rust TD0 protocol (`CPace`, `Noise XXpsk3`, `ML-KEM-768`), Ghost Ring primitives, 35-language `l10n/` SSOT &amp; canonical `docs/` | `Shipped Beta` |
-| **Security** | **[totaldrop-formal](https://github.com/totaldrop-app/totaldrop-formal)** | Tamarin Prover symbolic proofs (**6 models**, **61 lemmas**, **27 mutants**) | `Split Bootstrap` |
+| **Security** | **[totaldrop-formal](https://github.com/totaldrop-app/totaldrop-formal)** | Tamarin Prover symbolic proofs (protocol models, lemmas, and regression mutants verified in CI) | `Split Bootstrap` |
 | **Security** | **[totaldrop-fuzz](https://github.com/totaldrop-app/totaldrop-fuzz)** | Continuous `cargo-fuzz` harnesses for wire, protocol, path, IPC &amp; platform parsers | `Split Bootstrap` |
 | **Infra** | **[totaldrop-servers](https://github.com/totaldrop-app/totaldrop-servers)** | Cloudflare Rendezvous &amp; Relay Workers + self-hosted Rust servers (`x86_64`, `arm64`) | `Production` |
 | **Desktop** | **[totaldrop-linux](https://github.com/totaldrop-app/totaldrop-linux)** | Native Qt 6 / QML Wayland Linux &amp; SteamOS client (`deb`, `rpm`, `arch`, `flatpak`, `appimage`, `tar.gz`) | `Shipped Beta` |
@@ -138,7 +138,7 @@ gh attestation verify <package-file> --repo totaldrop-app/totaldrop
 | **Payload &amp; KDF** | `ChaCha20-Poly1305` `STREAM` authenticated 1 MiB chunks (`16`-byte Poly1305 tag) + domain-separated `BLAKE3` (`Purpose`-scoped contexts) + 4-word SAS |
 | **Ghost Ring Design** | Serverless device-ring accounts using hybrid `Ed25519` + `ML-DSA-65` signatures ([ADR 0013](https://github.com/totaldrop-app/totaldrop-core/blob/main/docs/decisions/0013-ghost-ring-accounts.md)) |
 | **Memory &amp; Boundary Safety** | `unsafe_code = "forbid"` in Rust protocol crates, `zeroize` / `ZeroizeOnDrop` on key material and handshake secrets, strict receiver path confinement, Bidi/control-char sanitization |
-| **Formal Proofs** | **6** Tamarin Prover symbolic models, **61** lemmas, and **27** regression mutants verified automatically in CI (`totaldrop-formal`) |
+| **Formal Proofs** | Tamarin Prover symbolic models, security lemmas, and regression mutants verified automatically in CI (`totaldrop/formal/`, migrating to `totaldrop-formal`) |
 | **Continuous Fuzzing** | Continuous `cargo-fuzz` harnesses (`code`, `message`, `path`, `portmap`, `relay`, `wire`, plus platform IPC/URI parsers in `totaldrop-fuzz`) |
 | **Supply Chain** | Reproducible CI builds (`SOURCE_DATE_EPOCH`), `SHA256SUMS`, keyless Sigstore attestations, `cargo-deny`, REUSE 3.3 / SPDX checks, OpenSSF Scorecard &amp; Best Practices (`#16332`) |
 

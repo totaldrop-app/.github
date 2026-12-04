@@ -22,6 +22,8 @@ body:
         - Apple tvOS (totaldrop-tvos: tvos-ipa)
         - Apple watchOS (totaldrop-watchos: watchos-app)
         - Apple visionOS (totaldrop-visionos: visionos-ipa)
+        - CLI & BSD — combined repo until migration completes (totaldrop-cli-bsd)
+        - Apple iOS & tvOS — combined repo until migration completes (totaldrop-ios-tvos)
     validations:
       required: true
   - type: dropdown
