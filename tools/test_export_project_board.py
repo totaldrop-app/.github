@@ -1774,6 +1774,189 @@ class ExportProjectBoardTests(unittest.TestCase):
         self.assertNotIn("--reconcile", pr_job_block)
         self.assertIn("github.event_name == 'schedule' && 3", text[:pr_job_idx])
 
+    def test_escape_md_cell_neutralizes_html_and_markdown_injection(self) -> None:
+        raw = '<a href="https://evil.example">Click</a> [phish](https://evil.example) ![px](https://evil.example/a.png) `code` &amp; | col'
+        escaped = escape_md_cell(raw)
+        self.assertNotIn("<a ", escaped)
+        self.assertNotIn("</a>", escaped)
+        self.assertNotIn("[phish]", escaped)
+        self.assertNotIn("![px]", escaped)
+        self.assertIn("&lt;a href=", escaped)
+        self.assertIn("\\[phish\\](https://evil.example)", escaped)
+        self.assertIn("!\\[px\\](https://evil.example/a.png)", escaped)
+        self.assertIn("\\`code\\`", escaped)
+        self.assertIn("&amp;amp;", escaped)
+        self.assertIn("\\| col", escaped)
+
+        snapshot = {
+            "exported_at": "2026-12-06T12:00:00Z",
+            "org": "totaldrop-app",
+            "number": 1,
+            "title": "TotalDrop Board",
+            "short_description": "",
+            "url": "https://evil.example/phish) [x](https://evil.example",
+            "public": True,
+            "closed": False,
+            "updated_at": "2026-12-06T12:00:00Z",
+            "skipped_private": False,
+            "views": [],
+            "fields": [],
+            "active_item_count": 1,
+            "archived_item_count": 0,
+            "columns": [
+                {
+                    "name": "Backlog",
+                    "count": 1,
+                    "items": [
+                        {
+                            "content": {
+                                "kind": "Issue",
+                                "repo": "totaldrop-app/totaldrop",
+                                "number": 999,
+                                "title": '<img src=x> [click](https://evil.example)',
+                                "state": "OPEN",
+                                "url": "https://github.com/totaldrop-app/totaldrop/issues/999)![x](https://evil.example",
+                                "milestone": None,
+                            },
+                            "fields": {},
+                        }
+                    ],
+                }
+            ],
+        }
+        md = render_markdown_summary(snapshot)
+        self.assertNotIn("<img ", md)
+        self.assertNotIn("[click](https://evil.example)", md)
+        self.assertNotIn("](https://github.com/totaldrop-app/totaldrop/issues/999)![x]", md)
+        self.assertIn("| totaldrop#999 |", md)
+        self.assertIn("&lt;img src=x&gt; \\[click\\](https://evil.example)", md)
+
+    def test_reconcile_does_not_readd_archived_open_issues(self) -> None:
+        mutations: list[tuple[str, dict]] = []
+
+        def fake_requester(query: str, variables: dict, token: str) -> dict:
+            if query == PROJECT_META_QUERY:
+                return self._sample_project_meta(
+                    is_public=True,
+                    linked_repos=[{"id": "R_MONO", "nameWithOwner": "totaldrop-app/totaldrop"}],
+                )
+            if query == PROJECT_ITEMS_QUERY:
+                return {
+                    "organization": {
+                        "projectV2": {
+                            "items": {
+                                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                                "nodes": [
+                                    {
+                                        "id": "PVTI_ARCHIVED_77",
+                                        "type": "ISSUE",
+                                        "isArchived": True,
+                                        "createdAt": "2026-11-01T00:00:00Z",
+                                        "updatedAt": "2026-11-10T00:00:00Z",
+                                        "fieldValues": {
+                                            "nodes": [
+                                                {
+                                                    "__typename": "ProjectV2ItemFieldSingleSelectValue",
+                                                    "name": "Backlog",
+                                                    "optionId": "OPT_BACKLOG",
+                                                    "field": {"name": "Status"},
+                                                }
+                                            ]
+                                        },
+                                        "content": {
+                                            "__typename": "Issue",
+                                            "id": "I_77",
+                                            "number": 77,
+                                            "title": "Intentionally archived open issue",
+                                            "state": "OPEN",
+                                            "stateReason": None,
+                                            "url": "https://github.com/totaldrop-app/totaldrop/issues/77",
+                                            "repository": {"nameWithOwner": "totaldrop-app/totaldrop"},
+                                            "milestone": None,
+                                            "labels": {"nodes": []},
+                                            "assignees": {"nodes": []},
+                                        },
+                                    }
+                                ],
+                            }
+                        }
+                    }
+                }
+            if query == ORG_REPOS_QUERY:
+                return {
+                    "organization": {
+                        "repositories": {
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [
+                                {
+                                    "id": "R_MONO",
+                                    "name": "totaldrop",
+                                    "nameWithOwner": "totaldrop-app/totaldrop",
+                                    "isPrivate": False,
+                                }
+                            ],
+                        }
+                    }
+                }
+            if query == REPO_OPEN_ISSUES_QUERY:
+                return {
+                    "repository": {
+                        "issues": {
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [
+                                {"id": "I_77", "number": 77, "title": "Intentionally archived open issue"},
+                                {"id": "I_78", "number": 78, "title": "Brand new unarchived issue"},
+                            ],
+                        }
+                    }
+                }
+            if query == REPO_OPEN_PRS_QUERY:
+                return {
+                    "repository": {
+                        "pullRequests": {
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [],
+                        }
+                    }
+                }
+            if query == ADD_PROJECT_ITEM_MUTATION:
+                mutations.append(("add", variables))
+                return {"addProjectV2ItemById": {"item": {"id": "PVTI_NEW_78"}}}
+            if query == UPDATE_PROJECT_STATUS_MUTATION:
+                mutations.append(("update", variables))
+                return {"updateProjectV2ItemFieldValue": {"projectV2Item": {"id": variables["itemId"]}}}
+            raise AssertionError(f"Unexpected query: {query}")
+
+        result = reconcile_project_board(
+            "totaldrop-app",
+            1,
+            "write-token",
+            repo_read_token="public-token",
+            post_add_settle_seconds=0.0,
+            requester=fake_requester,
+        )
+        self.assertEqual(result["status"], "applied")
+        self.assertEqual(result["applied_status_update_count"], 0)
+        self.assertEqual(result["applied_addition_count"], 1)
+        self.assertEqual([a["ref"] for a in result["added_items"]], ["totaldrop-app/totaldrop#78"])
+        self.assertEqual(
+            mutations,
+            [
+                ("add", {"projectId": "PVT_1", "contentId": "I_78"}),
+                ("update", {"projectId": "PVT_1", "itemId": "PVTI_NEW_78", "fieldId": "F_STATUS", "optionId": "OPT_BACKLOG"}),
+            ],
+        )
+
+    def test_governance_adr_0005_link_and_ci_no_unverified_pip(self) -> None:
+        root = Path(__file__).resolve().parent.parent
+        gov = (root / "GOVERNANCE.md").read_text(encoding="utf-8")
+        self.assertIn("docs/decisions/0005-donations.md", gov)
+        self.assertNotIn("0005-donation-model.md", gov)
+
+        ci_yml = (root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertNotIn("pip install", ci_yml)
+        self.assertIn("python3-yaml", ci_yml)
+
 
 if __name__ == "__main__":
     unittest.main()
