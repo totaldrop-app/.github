@@ -340,19 +340,39 @@ def sanitize_text(
     return result.strip(" ") if collapse_whitespace else result
 
 
+def _escape_gfm_text(text: str) -> str:
+    """Neutralize HTML tags/entities and GFM link, image, code-span, and table syntax."""
+    return (
+        text.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("|", "\\|")
+        .replace("[", "\\[")
+        .replace("]", "\\]")
+        .replace("`", "\\`")
+    )
+
+
+def _is_safe_github_url(url: str) -> bool:
+    """Allow only well-formed https://github.com/ URLs free of Markdown/HTML breakouts."""
+    return url.startswith("https://github.com/") and not any(
+        ch in " \t\r\n()<>\"'[]" or ord(ch) < 0x20 or ord(ch) == 0x7F for ch in url
+    )
+
+
 def escape_md_cell(value: str | None, *, already_sanitized: bool = False) -> str:
     """Format a string for safe inclusion inside GitHub-Flavored Markdown.
 
     When ``already_sanitized`` is True (for fields produced by ``fetch_project_snapshot``),
     control/Bidi/backslash escapes are preserved without double-escaping backslashes while
-    whitespace is collapsed and Markdown table pipe characters are escaped.
+    whitespace is collapsed and HTML/Markdown metacharacters are escaped.
     """
     if not value:
         return ""
     if not already_sanitized:
-        return sanitize_text(value, collapse_whitespace=True, escape_markdown_table=True)
+        return _escape_gfm_text(sanitize_text(value, collapse_whitespace=True))
     collapsed = " ".join(value.replace("\r", " ").replace("\n", " ").replace("\t", " ").split())
-    return collapsed.replace("|", "\\|")
+    return _escape_gfm_text(collapsed)
 
 
 def graphql_request(
@@ -825,8 +845,6 @@ def reconcile_project_board(
     planned_updates: list[dict[str, Any]] = []
 
     for item in existing_items:
-        if item["is_archived"]:
-            continue
         content = item["content"]
         if content.get("kind") != "Issue":
             continue
@@ -835,7 +853,11 @@ def reconcile_project_board(
         if not repo_full or not isinstance(issue_num, int):
             continue
         key = (normalize_repo_key(repo_full), issue_num)
+        # Preserve intentionally archived cards as already tracked so scheduled
+        # reconciliation does not re-add them to the board every 15 minutes.
         tracked_issues.add(key)
+        if item["is_archived"]:
+            continue
 
         current_status = item["status"]
         state = str(content.get("state") or "")
@@ -1159,12 +1181,16 @@ def render_markdown_summary(snapshot: dict[str, Any]) -> str:
         )
 
     title = escape_md_cell(snapshot.get("title"), already_sanitized=True)
+    raw_url = str(snapshot.get("url") or "")
+    board_url = raw_url if _is_safe_github_url(raw_url) else escape_md_cell(raw_url, already_sanitized=True)
+    exported_at = escape_md_cell(snapshot.get("exported_at"), already_sanitized=True)
+    updated_at = escape_md_cell(snapshot.get("updated_at"), already_sanitized=True)
     lines: list[str] = [
         f"# {title} (Project #{snapshot.get('number')})",
         "",
-        f"- **URL:** {snapshot.get('url', '')}",
-        f"- **Exported at:** `{snapshot.get('exported_at', '')}`",
-        f"- **Last updated:** `{snapshot.get('updated_at', '')}`",
+        f"- **URL:** {board_url}",
+        f"- **Exported at:** `{exported_at}`",
+        f"- **Last updated:** `{updated_at}`",
         f"- **Active items:** `{snapshot.get('active_item_count', 0)}` "
         f"(archived: `{snapshot.get('archived_item_count', 0)}`)",
     ]
@@ -1186,7 +1212,7 @@ def render_markdown_summary(snapshot: dict[str, Any]) -> str:
 
     reconcile = snapshot.get("reconcile")
     if isinstance(reconcile, dict):
-        r_status = escape_md_cell(str(reconcile.get("status") or ""), already_sanitized=True)
+        r_status = str(reconcile.get("status") or "")
         if r_status == "applied":
             lines.append(
                 f"- **Reconciliation:** `applied` "
@@ -1238,7 +1264,7 @@ def render_markdown_summary(snapshot: dict[str, Any]) -> str:
                     f"{escape_md_cell(repo_short, already_sanitized=True)}#{content.get('number')}"
                 )
                 url = str(content.get("url") or "")
-                ref_cell = f"[{ref_label}]({url})" if url.startswith("https://") else ref_label
+                ref_cell = f"[{ref_label}]({url})" if _is_safe_github_url(url) else ref_label
             elif kind == "DraftIssue":
                 ref_cell = "`Draft`"
             else:

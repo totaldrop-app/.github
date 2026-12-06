@@ -28,8 +28,8 @@ jobs:
           persist-credentials: false
       - name: Validate governance files, CODEOWNERS, and YAML issue templates
         run: |
-          python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet --break-system-packages pyyaml==6.0.2
-          python3 - <<'PY'
+          /usr/bin/python3 -c "import yaml" 2>/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends python3-yaml)
+          /usr/bin/python3 - <<'PY'
           from pathlib import Path
           import yaml
 

@@ -10,7 +10,7 @@ TotalDrop is stewarded jointly by two Core Maintainers — **[@ozdil](https://gi
 - **Architecture Decision Records (`ADRs`):** Architectural, cryptographic, or cross-repository changes are recorded in [`totaldrop-core/docs/decisions/`](https://github.com/totaldrop-app/totaldrop-core/tree/main/docs/decisions). Records are never deleted; superseded decisions link forward to their replacement.
 - **Protocol specification:** Wire-format and handshake decisions are recorded in [`totaldrop-core/docs/protocol-v0.1-notes.md`](https://github.com/totaldrop-app/totaldrop-core/blob/main/docs/protocol-v0.1-notes.md).
 - **Security reports:** Handled privately under [SECURITY.md](SECURITY.md) until a verified fix ships across affected platforms.
-- **Financial independence ([ADR 0005](https://github.com/totaldrop-app/totaldrop-core/blob/main/docs/decisions/0005-donation-model.md)):** TotalDrop accepts no venture capital, ads, telemetry, or paid tiers. Donations never grant governance authority or roadmap priority.
+- **Financial independence ([ADR 0005](https://github.com/totaldrop-app/totaldrop-core/blob/main/docs/decisions/0005-donations.md)):** TotalDrop accepts no venture capital, ads, telemetry, or paid tiers. Donations never grant governance authority or roadmap priority.
 
 ## 2. Roles
 
