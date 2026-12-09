@@ -244,6 +244,7 @@ query($owner: String!, $name: String!, $after: String) {
         isCrossRepository
         authorAssociation
         author {
+          __typename
           login
         }
         body
@@ -591,33 +592,59 @@ def _extract_pr_author_login(pr_node: dict[str, Any]) -> str:
     return str(author.get("login") or "").strip().lower()
 
 
+def _is_bot_pr_author(pr_node: dict[str, Any]) -> bool:
+    """Return True if the PR author is a GitHub Bot / App account."""
+    author = pr_node.get("author")
+    if not isinstance(author, dict):
+        return False
+    typename = str(author.get("__typename") or "").strip().lower()
+    if typename == "bot":
+        return True
+    login = str(author.get("login") or "").strip().lower()
+    return login.endswith("[bot]") or login.startswith("app/")
+
+
+def _is_human_pr_author(pr_node: dict[str, Any]) -> bool:
+    """Return True only when the PR author is a non-bot GitHub User account."""
+    author = pr_node.get("author")
+    if not isinstance(author, dict):
+        return False
+    if str(author.get("__typename") or "").strip() != "User":
+        return False
+    login = str(author.get("login") or "").strip().lower()
+    return bool(login) and not login.endswith("[bot]") and not login.startswith("app/")
+
+
 def is_trusted_pr_author(
     pr_node: dict[str, Any],
     *,
     org_members: frozenset[str] | set[str] | None = None,
 ) -> bool:
-    """Allow only trusted org members/collaborators or same-repo branches to drive Kanban transitions.
+    """Allow only trusted human org members/collaborators or same-repo human branches to drive Kanban transitions.
 
-    Fails closed against drive-by external fork pull requests (`NONE`, `FIRST_TIMER`,
-    `FIRST_TIME_CONTRIBUTOR`, `CONTRIBUTOR`, `MANNEQUIN`, or missing) while honoring:
+    Fails closed against bots/apps (such as Dependabot) and drive-by external fork pull
+    requests (`NONE`, `FIRST_TIMER`, `FIRST_TIME_CONTRIBUTOR`, `CONTRIBUTOR`, `MANNEQUIN`,
+    or missing) while honoring:
     1. `authorAssociation` in `{OWNER, MEMBER, COLLABORATOR}` (public org members and
        repo collaborators, including cross-fork PRs),
-    2. Same-repository branches (`isCrossRepository is False`), which GitHub restricts
-       to users with Write/Maintain/Admin permission on the target repository (missing
-       or `None` fails closed), and
-    3. Authenticated org-member logins (`org_members`), recognizing org members whose
-       membership visibility is Private when opening cross-fork PRs.
+    2. Same-repository branches (`isCrossRepository is False`) authored by a human
+       GitHub `User` (`author.__typename == "User"`), which GitHub restricts to users
+       with Write/Maintain/Admin permission on the target repository (bots such as
+       `dependabot`, deleted authors, or missing `isCrossRepository` fail closed), and
+    3. Pre-normalized lowercase org-member logins (`org_members`, e.g. from
+       `_fetch_org_member_logins`), recognizing human org members whose membership
+       visibility is Private when opening cross-fork PRs.
     """
+    if _is_bot_pr_author(pr_node):
+        return False
     assoc = str(pr_node.get("authorAssociation") or "").strip().upper()
     if assoc in TRUSTED_PR_AUTHOR_ASSOCIATIONS:
         return True
-    if pr_node.get("isCrossRepository") is False:
+    if pr_node.get("isCrossRepository") is False and _is_human_pr_author(pr_node):
         return True
-    if org_members:
+    if org_members and _is_human_pr_author(pr_node):
         login = _extract_pr_author_login(pr_node)
-        if login and (
-            login in org_members or any(str(member).strip().lower() == login for member in org_members)
-        ):
+        if login in org_members:
             return True
     return False
 
@@ -851,7 +878,7 @@ def _fetch_org_repo_state(
                 if not isinstance(pr_node, dict):
                     continue
                 trusted = is_trusted_pr_author(pr_node, org_members=org_members)
-                if not trusted and org_members is None and _extract_pr_author_login(pr_node):
+                if not trusted and org_members is None and _is_human_pr_author(pr_node):
                     org_members, member_lookup_warning = _fetch_org_member_logins(
                         org, member_token or active_pr_token, requester
                     )
@@ -971,6 +998,10 @@ def reconcile_project_board(
         member_token=project_token,
     )
 
+    pr_trust_degraded = bool(
+        pr_diagnostics["pr_read_warning"] or pr_diagnostics["member_lookup_warning"]
+    )
+    skipped_demotion_count = 0
     tracked_issues: set[tuple[str, int]] = set()
     planned_updates: list[dict[str, Any]] = []
 
@@ -1007,10 +1038,15 @@ def reconcile_project_board(
                     desired_option = (in_review_id, in_review_name)
                     reason = "linked open non-draft PR"
             elif key in draft_only_linked:
-                if current_status.lower() in (
+                if current_status.lower() == in_review_name.lower():
+                    if not pr_trust_degraded:
+                        desired_option = (in_progress_id, in_progress_name)
+                        reason = "linked open draft PR"
+                    else:
+                        skipped_demotion_count += 1
+                elif current_status.lower() in (
                     backlog_name.lower(),
                     "(no status)",
-                    in_review_name.lower(),
                     done_name.lower(),
                 ):
                     desired_option = (in_progress_id, in_progress_name)
@@ -1019,8 +1055,11 @@ def reconcile_project_board(
                 desired_option = (backlog_id, backlog_name)
                 reason = "reopened issue without open PR"
             elif current_status.lower() == in_review_name.lower():
-                desired_option = (backlog_id, backlog_name)
-                reason = "open issue no longer has a linked open PR"
+                if not pr_trust_degraded:
+                    desired_option = (backlog_id, backlog_name)
+                    reason = "open issue no longer has a linked open PR"
+                else:
+                    skipped_demotion_count += 1
             elif current_status.lower() == "(no status)":
                 desired_option = (backlog_id, backlog_name)
                 reason = "tracked open issue has no Status set"
@@ -1164,6 +1203,8 @@ def reconcile_project_board(
             }
             if skipped_additions:
                 ro_result["skipped_additions"] = skipped_additions
+            if skipped_demotion_count:
+                ro_result["skipped_demotion_count"] = skipped_demotion_count
             if repo_link_warning:
                 ro_result["repo_link_warning"] = repo_link_warning
             if pr_diagnostics["pr_read_warning"]:
@@ -1186,6 +1227,8 @@ def reconcile_project_board(
     }
     if skipped_additions:
         result["skipped_additions"] = skipped_additions
+    if skipped_demotion_count:
+        result["skipped_demotion_count"] = skipped_demotion_count
     if repo_link_warning:
         result["repo_link_warning"] = repo_link_warning
     if pr_diagnostics["pr_read_warning"]:
@@ -1354,22 +1397,41 @@ def render_markdown_summary(snapshot: dict[str, Any]) -> str:
     if isinstance(reconcile, dict):
         r_status = str(reconcile.get("status") or "")
         ignored_prs = int(reconcile.get("ignored_untrusted_pr_count") or 0)
+        skipped_demotions = int(reconcile.get("skipped_demotion_count") or 0)
         ignored_suffix = f", ignored untrusted PRs: `{ignored_prs}`" if ignored_prs > 0 else ""
+        skipped_demotions_suffix = (
+            f", skipped `In review` demotions: `{skipped_demotions}`"
+            if skipped_demotions > 0
+            else ""
+        )
         if r_status == "applied":
             lines.append(
                 f"- **Reconciliation:** `applied` "
                 f"(status updates: `{reconcile.get('applied_status_update_count', 0)}`, "
                 f"newly onboarded org issues: `{reconcile.get('applied_addition_count', 0)}`, "
                 f"newly linked repos: `{len(reconcile.get('newly_linked_repositories') or [])}`"
-                f"{ignored_suffix})"
+                f"{ignored_suffix}{skipped_demotions_suffix})"
             )
         elif r_status == "read_only_token":
             lines.append(
                 f"- **Reconciliation:** `read_only_token` — `ORG_PROJECT_TOKEN` lacks "
                 f"`Projects: Read and write` permission "
                 f"(pending updates: `{reconcile.get('planned_status_update_count', 0)}`, "
-                f"pending additions: `{reconcile.get('planned_addition_count', 0)}`{ignored_suffix})"
+                f"pending additions: `{reconcile.get('planned_addition_count', 0)}`"
+                f"{ignored_suffix}{skipped_demotions_suffix})"
             )
+        pr_read_warn = escape_md_cell(
+            sanitize_text(reconcile.get("pr_read_warning"), collapse_whitespace=True),
+            already_sanitized=True,
+        )
+        if pr_read_warn:
+            lines.append(f"- **PR read warning:** {pr_read_warn}")
+        member_warn = escape_md_cell(
+            sanitize_text(reconcile.get("member_lookup_warning"), collapse_whitespace=True),
+            already_sanitized=True,
+        )
+        if member_warn:
+            lines.append(f"- **Org member lookup warning:** {member_warn}")
 
     lines.extend(
         [

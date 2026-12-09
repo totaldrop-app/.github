@@ -1963,29 +1963,97 @@ class ExportProjectBoardTests(unittest.TestCase):
     ) -> None:
         self.assertIn("isCrossRepository", REPO_OPEN_PRS_QUERY)
         self.assertIn("author {", REPO_OPEN_PRS_QUERY)
+        self.assertIn("__typename", REPO_OPEN_PRS_QUERY)
         self.assertIn("membersWithRole", ORG_MEMBERS_QUERY)
 
-        # Same-repository branch requires repo Write permission -> trusted even when
-        # Private org membership masks authorAssociation as CONTRIBUTOR.
+        # Same-repository branch by a human User requires repo Write permission -> trusted
+        # even when Private org membership masks authorAssociation as CONTRIBUTOR.
         self.assertTrue(
+            is_trusted_pr_author(
+                {
+                    "authorAssociation": "CONTRIBUTOR",
+                    "isCrossRepository": False,
+                    "author": {"__typename": "User", "login": "sadikkuzu"},
+                }
+            )
+        )
+        # Same-repository bots (e.g. Dependabot) or missing/non-User authors must fail closed.
+        self.assertFalse(
+            is_trusted_pr_author(
+                {
+                    "authorAssociation": "CONTRIBUTOR",
+                    "isCrossRepository": False,
+                    "author": {"__typename": "Bot", "login": "dependabot"},
+                }
+            )
+        )
+        self.assertFalse(
+            is_trusted_pr_author(
+                {
+                    "authorAssociation": "COLLABORATOR",
+                    "isCrossRepository": False,
+                    "author": {"__typename": "Bot", "login": "dependabot"},
+                }
+            )
+        )
+        self.assertFalse(
+            is_trusted_pr_author(
+                {
+                    "authorAssociation": "CONTRIBUTOR",
+                    "isCrossRepository": False,
+                    "author": {"__typename": "User", "login": "dependabot[bot]"},
+                }
+            )
+        )
+        self.assertFalse(
+            is_trusted_pr_author(
+                {
+                    "authorAssociation": "CONTRIBUTOR",
+                    "isCrossRepository": False,
+                    "author": {"__typename": "User", "login": "app/dependabot"},
+                }
+            )
+        )
+        self.assertFalse(
             is_trusted_pr_author({"authorAssociation": "CONTRIBUTOR", "isCrossRepository": False})
+        )
+        self.assertFalse(
+            is_trusted_pr_author(
+                {
+                    "authorAssociation": "CONTRIBUTOR",
+                    "isCrossRepository": False,
+                    "author": {"__typename": "Mannequin", "login": "legacy-user"},
+                }
+            )
         )
         # Missing / None / True isCrossRepository fails closed for untrusted associations.
         self.assertFalse(
-            is_trusted_pr_author({"authorAssociation": "CONTRIBUTOR", "isCrossRepository": True})
+            is_trusted_pr_author(
+                {
+                    "authorAssociation": "CONTRIBUTOR",
+                    "isCrossRepository": True,
+                    "author": {"__typename": "User", "login": "outsider"},
+                }
+            )
         )
         self.assertFalse(
-            is_trusted_pr_author({"authorAssociation": "CONTRIBUTOR", "isCrossRepository": None})
+            is_trusted_pr_author(
+                {
+                    "authorAssociation": "CONTRIBUTOR",
+                    "isCrossRepository": None,
+                    "author": {"__typename": "User", "login": "sadikkuzu"},
+                }
+            )
         )
         self.assertFalse(is_trusted_pr_author({"authorAssociation": "NONE"}))
 
-        # Private-visibility org member on a personal fork -> trusted when login is in org_members.
+        # Private-visibility human org member on a personal fork -> trusted via pre-normalized org_members.
         self.assertTrue(
             is_trusted_pr_author(
                 {
                     "authorAssociation": "CONTRIBUTOR",
                     "isCrossRepository": True,
-                    "author": {"login": "SadikKuzu"},
+                    "author": {"__typename": "User", "login": "SadikKuzu"},
                 },
                 org_members=frozenset({"sadikkuzu", "ozdil"}),
             )
@@ -1996,7 +2064,7 @@ class ExportProjectBoardTests(unittest.TestCase):
                 {
                     "authorAssociation": "CONTRIBUTOR",
                     "isCrossRepository": True,
-                    "author": {"login": "outsider"},
+                    "author": {"__typename": "User", "login": "outsider"},
                 },
                 org_members=frozenset({"sadikkuzu", "ozdil"}),
             )
@@ -2064,6 +2132,7 @@ class ExportProjectBoardTests(unittest.TestCase):
                                     make_issue_node("PVTI_10", 10, "Same-repo branch PR"),
                                     make_issue_node("PVTI_11", 11, "Private member fork PR"),
                                     make_issue_node("PVTI_12", 12, "External fork spam PR"),
+                                    make_issue_node("PVTI_13", 13, "Dependabot same-repo PR"),
                                 ],
                             }
                         }
@@ -2114,7 +2183,7 @@ class ExportProjectBoardTests(unittest.TestCase):
                                         "isDraft": False,
                                         "isCrossRepository": False,
                                         "authorAssociation": "CONTRIBUTOR",
-                                        "author": {"login": "sadikkuzu"},
+                                        "author": {"__typename": "User", "login": "sadikkuzu"},
                                         "body": "Closes #10",
                                         "closingIssuesReferences": {"nodes": []},
                                     },
@@ -2124,7 +2193,7 @@ class ExportProjectBoardTests(unittest.TestCase):
                                         "isDraft": False,
                                         "isCrossRepository": True,
                                         "authorAssociation": "CONTRIBUTOR",
-                                        "author": {"login": "sadikkuzu"},
+                                        "author": {"__typename": "User", "login": "sadikkuzu"},
                                         "body": "Closes #11",
                                         "closingIssuesReferences": {"nodes": []},
                                     },
@@ -2134,8 +2203,18 @@ class ExportProjectBoardTests(unittest.TestCase):
                                         "isDraft": False,
                                         "isCrossRepository": True,
                                         "authorAssociation": "FIRST_TIME_CONTRIBUTOR",
-                                        "author": {"login": "outsider"},
+                                        "author": {"__typename": "User", "login": "outsider"},
                                         "body": "Closes #12",
+                                        "closingIssuesReferences": {"nodes": []},
+                                    },
+                                    {
+                                        "number": 304,
+                                        "title": "chore(deps): bump foo",
+                                        "isDraft": False,
+                                        "isCrossRepository": False,
+                                        "authorAssociation": "CONTRIBUTOR",
+                                        "author": {"__typename": "Bot", "login": "dependabot"},
+                                        "body": "Fixes #13",
                                         "closingIssuesReferences": {"nodes": []},
                                     },
                                 ],
@@ -2175,7 +2254,7 @@ class ExportProjectBoardTests(unittest.TestCase):
         )
         self.assertEqual(result["status"], "applied")
         self.assertEqual(result["applied_status_update_count"], 2)
-        self.assertEqual(result["ignored_untrusted_pr_count"], 1)
+        self.assertEqual(result["ignored_untrusted_pr_count"], 2)
         self.assertIn("Resource not accessible", result["pr_read_warning"])
         self.assertNotIn("member_lookup_warning", result)
         # First repo tried project-token once and fell back to public-token; second repo went straight to public-token.
@@ -2205,13 +2284,14 @@ class ExportProjectBoardTests(unittest.TestCase):
                 "skipped_private": False,
                 "views": [],
                 "fields": [],
-                "active_item_count": 3,
+                "active_item_count": 4,
                 "archived_item_count": 0,
                 "columns": [],
                 "reconcile": result,
             }
         )
-        self.assertIn("ignored untrusted PRs: `1`", md)
+        self.assertIn("ignored untrusted PRs: `2`", md)
+        self.assertIn("- **PR read warning:** Resource not accessible", md)
 
     def test_reconcile_degrades_cleanly_when_org_members_query_forbidden_and_checks_pagination(
         self,
@@ -2265,7 +2345,7 @@ class ExportProjectBoardTests(unittest.TestCase):
                                         "isDraft": False,
                                         "isCrossRepository": True,
                                         "authorAssociation": "CONTRIBUTOR",
-                                        "author": {"login": "sadikkuzu"},
+                                        "author": {"__typename": "User", "login": "sadikkuzu"},
                                         "body": "Closes #1",
                                         "closingIssuesReferences": {"nodes": []},
                                     }
@@ -2321,6 +2401,253 @@ class ExportProjectBoardTests(unittest.TestCase):
                     requester=make_requester("paginate_forever"),
                 )
         self.assertEqual(page_ctx.exception.code, "pagination_limit_exceeded")
+
+    def test_reconcile_skips_in_review_demotions_when_pr_read_or_member_lookup_degraded(
+        self,
+    ) -> None:
+        def make_issue_node(
+            item_id: str,
+            issue_num: int,
+            status_name: str,
+            option_id: str,
+            state: str = "OPEN",
+        ) -> dict:
+            return {
+                "id": item_id,
+                "type": "ISSUE",
+                "isArchived": False,
+                "createdAt": "2026-12-01T00:00:00Z",
+                "updatedAt": "2026-12-08T00:00:00Z",
+                "fieldValues": {
+                    "nodes": [
+                        {
+                            "__typename": "ProjectV2ItemFieldSingleSelectValue",
+                            "name": status_name,
+                            "optionId": option_id,
+                            "field": {"name": "Status"},
+                        }
+                    ]
+                },
+                "content": {
+                    "__typename": "Issue",
+                    "id": f"I_{issue_num}",
+                    "number": issue_num,
+                    "title": f"Issue {issue_num}",
+                    "state": state,
+                    "stateReason": "COMPLETED" if state == "CLOSED" else None,
+                    "url": f"https://github.com/totaldrop-app/totaldrop/issues/{issue_num}",
+                    "repository": {"nameWithOwner": "totaldrop-app/totaldrop"},
+                    "milestone": None,
+                    "labels": {"nodes": []},
+                    "assignees": {"nodes": []},
+                },
+            }
+
+        def run_scenario(*, fail_pr_read: bool, fail_members: bool, pr_nodes: list[dict], items: list[dict]):
+            updates: list[dict] = []
+            member_calls: list[str] = []
+
+            def fake_requester(query: str, variables: dict, token: str) -> dict:
+                if query == PROJECT_META_QUERY:
+                    return self._sample_project_meta(
+                        is_public=True,
+                        linked_repos=[{"id": "R_1", "nameWithOwner": "totaldrop-app/totaldrop"}],
+                    )
+                if query == PROJECT_ITEMS_QUERY:
+                    return {
+                        "organization": {
+                            "projectV2": {
+                                "items": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": items}
+                            }
+                        }
+                    }
+                if query == ORG_REPOS_QUERY:
+                    return {
+                        "organization": {
+                            "repositories": {
+                                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                                "nodes": [
+                                    {
+                                        "id": "R_1",
+                                        "name": "totaldrop",
+                                        "nameWithOwner": "totaldrop-app/totaldrop",
+                                        "isPrivate": False,
+                                    }
+                                ],
+                            }
+                        }
+                    }
+                if query == REPO_OPEN_ISSUES_QUERY:
+                    return {
+                        "repository": {
+                            "issues": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []}
+                        }
+                    }
+                if query == REPO_OPEN_PRS_QUERY:
+                    if fail_pr_read and token == "project-token":
+                        raise ProjectExportError("forbidden", "PR read forbidden for project-token")
+                    return {
+                        "repository": {
+                            "pullRequests": {
+                                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                                "nodes": pr_nodes,
+                            }
+                        }
+                    }
+                if query == ORG_MEMBERS_QUERY:
+                    member_calls.append(token)
+                    if fail_members:
+                        raise ProjectExportError("forbidden", "Members:read forbidden for project-token")
+                    return {
+                        "organization": {
+                            "membersWithRole": {
+                                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                                "nodes": [{"login": "ozdil"}],
+                            }
+                        }
+                    }
+                if query == UPDATE_PROJECT_STATUS_MUTATION:
+                    updates.append(variables)
+                    return {"updateProjectV2ItemFieldValue": {"projectV2Item": {"id": variables["itemId"]}}}
+                raise AssertionError(f"Unexpected query: {query}")
+
+            result = reconcile_project_board(
+                "totaldrop-app",
+                1,
+                "project-token",
+                repo_read_token="public-token",
+                post_add_settle_seconds=0.0,
+                requester=fake_requester,
+            )
+            return result, updates, member_calls
+
+        # Case 1: Both PR read and membersWithRole forbidden (Dec 4 mass-demotion risk path).
+        # In-review issues must stay In review (neither demoted to Backlog nor downgraded to In progress),
+        # while CLOSED -> Done and Backlog -> In review still apply cleanly.
+        res_both, updates_both, member_calls_both = run_scenario(
+            fail_pr_read=True,
+            fail_members=True,
+            items=[
+                make_issue_node("PVTI_20", 20, "In review", "OPT_REVIEW", state="OPEN"),
+                make_issue_node("PVTI_21", 21, "In review", "OPT_REVIEW", state="OPEN"),
+                make_issue_node("PVTI_22", 22, "In review", "OPT_REVIEW", state="CLOSED"),
+                make_issue_node("PVTI_23", 23, "Backlog", "OPT_BACKLOG", state="OPEN"),
+            ],
+            pr_nodes=[
+                {
+                    "number": 501,
+                    "title": "cross-fork PR by private org member",
+                    "isDraft": False,
+                    "isCrossRepository": True,
+                    "authorAssociation": "CONTRIBUTOR",
+                    "author": {"__typename": "User", "login": "sadikkuzu"},
+                    "body": "Closes #20",
+                    "closingIssuesReferences": {"nodes": []},
+                },
+                {
+                    "number": 502,
+                    "title": "same-repo draft PR on issue already In review",
+                    "isDraft": True,
+                    "isCrossRepository": False,
+                    "authorAssociation": "MEMBER",
+                    "author": {"__typename": "User", "login": "ozdil"},
+                    "body": "Closes #21",
+                    "closingIssuesReferences": {"nodes": []},
+                },
+                {
+                    "number": 503,
+                    "title": "same-repo ready PR promoting backlog issue",
+                    "isDraft": False,
+                    "isCrossRepository": False,
+                    "authorAssociation": "CONTRIBUTOR",
+                    "author": {"__typename": "User", "login": "sadikkuzu"},
+                    "body": "Closes #23",
+                    "closingIssuesReferences": {"nodes": []},
+                },
+            ],
+        )
+        self.assertEqual(res_both["status"], "applied")
+        self.assertEqual(res_both["applied_status_update_count"], 2)
+        self.assertEqual(res_both["skipped_demotion_count"], 2)
+        self.assertEqual([u["itemId"] for u in updates_both], ["PVTI_22", "PVTI_23"])
+        self.assertEqual(member_calls_both, ["project-token"])
+        self.assertIn("PR read forbidden", res_both["pr_read_warning"])
+        self.assertIn("Members:read forbidden", res_both["member_lookup_warning"])
+
+        md_both = render_markdown_summary(
+            {
+                "exported_at": "2026-12-08T21:00:00Z",
+                "org": "totaldrop-app",
+                "number": 1,
+                "title": "totaldrop-kanban",
+                "short_description": "",
+                "url": "https://github.com/orgs/totaldrop-app/projects/1",
+                "public": True,
+                "closed": False,
+                "updated_at": "2026-12-08T21:00:00Z",
+                "skipped_private": False,
+                "views": [],
+                "fields": [],
+                "active_item_count": 4,
+                "archived_item_count": 0,
+                "columns": [],
+                "reconcile": res_both,
+            }
+        )
+        self.assertIn("skipped `In review` demotions: `2`", md_both)
+        self.assertIn("- **PR read warning:** PR read forbidden", md_both)
+        self.assertIn("- **Org member lookup warning:** Members:read forbidden", md_both)
+
+        # Case 2: Only member_lookup_warning is set -> In review demotion is still skipped.
+        res_member_only, updates_member_only, _ = run_scenario(
+            fail_pr_read=False,
+            fail_members=True,
+            items=[make_issue_node("PVTI_30", 30, "In review", "OPT_REVIEW", state="OPEN")],
+            pr_nodes=[
+                {
+                    "number": 601,
+                    "title": "cross-fork PR by private org member",
+                    "isDraft": False,
+                    "isCrossRepository": True,
+                    "authorAssociation": "CONTRIBUTOR",
+                    "author": {"__typename": "User", "login": "sadikkuzu"},
+                    "body": "Closes #30",
+                    "closingIssuesReferences": {"nodes": []},
+                }
+            ],
+        )
+        self.assertEqual(res_member_only["applied_status_update_count"], 0)
+        self.assertEqual(res_member_only["skipped_demotion_count"], 1)
+        self.assertEqual(updates_member_only, [])
+        self.assertNotIn("pr_read_warning", res_member_only)
+        self.assertIn("Members:read forbidden", res_member_only["member_lookup_warning"])
+
+        # Case 3: Only pr_read_warning is set + Dependabot PR only -> bot does NOT trigger
+        # ORG_MEMBERS_QUERY, bot PR is ignored, and In review demotion is still skipped.
+        res_pr_only, updates_pr_only, member_calls_pr_only = run_scenario(
+            fail_pr_read=True,
+            fail_members=True,
+            items=[make_issue_node("PVTI_40", 40, "In review", "OPT_REVIEW", state="OPEN")],
+            pr_nodes=[
+                {
+                    "number": 701,
+                    "title": "chore(deps): bump serde",
+                    "isDraft": False,
+                    "isCrossRepository": False,
+                    "authorAssociation": "CONTRIBUTOR",
+                    "author": {"__typename": "Bot", "login": "dependabot"},
+                    "body": "Fixes #40",
+                    "closingIssuesReferences": {"nodes": []},
+                }
+            ],
+        )
+        self.assertEqual(res_pr_only["applied_status_update_count"], 0)
+        self.assertEqual(res_pr_only["skipped_demotion_count"], 1)
+        self.assertEqual(res_pr_only["ignored_untrusted_pr_count"], 1)
+        self.assertEqual(updates_pr_only, [])
+        self.assertEqual(member_calls_pr_only, [])
+        self.assertIn("PR read forbidden", res_pr_only["pr_read_warning"])
+        self.assertNotIn("member_lookup_warning", res_pr_only)
 
 
 if __name__ == "__main__":
