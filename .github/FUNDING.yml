@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The TotalDrop Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Default funding links displayed across all totaldrop-app repositories.
+github: [ozdil]
+custom: ["https://totaldrop.app/donate/"]
