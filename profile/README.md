@@ -48,19 +48,11 @@
 
 ## `02 //` Shipped Native Clients
 
-<div align="center">
-
-<img src="https://raw.githubusercontent.com/totaldrop-app/totaldrop/main/docs/assets/android.png" alt="TotalDrop on Android: home screen in light and dark mode, and a verified received transfer" width="840">
-
-<sub><code>ANDROID</code> · Material You &amp; Material 3 Expressive — follows system light/dark mode, dynamic colour, and 35 interface languages live</sub>
-
-<br><br>
-
-<img src="https://raw.githubusercontent.com/totaldrop-app/totaldrop/main/docs/assets/linux.png" alt="TotalDrop on Linux (Omarchy): native Qt 6 and QML taking colours, corners, fonts, and icons from the desktop" width="620">
-
-<sub><code>LINUX</code> · Native Qt 6 + QML on Wayland — adapts live to KDE Plasma, Hyprland, GNOME, and Omarchy themes without restarting</sub>
-
-</div>
+| Platform | UI Stack | Native Integration | Status |
+| :--- | :--- | :--- | :--- |
+| **`ANDROID`** | Flutter · Material You &amp; Material 3 Expressive | System light/dark mode, dynamic colour, share sheet, clipboard send, 35 languages live | `● CLOSED BETA` |
+| **`LINUX`** | Native Qt 6 + QML on Wayland | Live theme adaptation for KDE Plasma, Hyprland, GNOME, and Omarchy; Dolphin / Files / Nemo actions; `.pkg.tar.zst`, `.deb`, `.rpm`, Flatpak | `● BETA` |
+| **`CLI`** | Pure Safe Rust (`totaldrop-cli`) | Headless files, folders, and stdin/stdout text across Linux, macOS, Windows, FreeBSD, and OpenBSD | `● AVAILABLE` |
 
 ---
 
