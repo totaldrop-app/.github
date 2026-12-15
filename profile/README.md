@@ -10,7 +10,7 @@
 
 <br>
 
-[`totaldrop.app`](https://totaldrop.app) · [`download`](https://totaldrop.app/download/) · [`kanban #1`](https://github.com/orgs/totaldrop-app/projects/1) · [`protocol & adrs`](https://github.com/totaldrop-app/totaldrop-core/tree/main/docs) · [`roadmap`](https://totaldrop.app/roadmap/) · [`donate`](https://totaldrop.app/donate/) · [`x`](https://x.com/totaldropapp) · [`instagram`](https://www.instagram.com/totaldropapp/) · [`threads`](https://www.threads.com/@totaldropapp)
+[`totaldrop.app`](https://totaldrop.app) · [`download`](https://totaldrop.app/download/) · [`kanban #1`](https://github.com/orgs/totaldrop-app/projects/1) · [`protocol & adrs`](https://github.com/totaldrop-app/totaldrop-core/tree/main/docs) · [`roadmap`](https://totaldrop.app/roadmap/) · [`team`](https://totaldrop.app/team/) · [`brand`](https://totaldrop.app/brand/) · [`donate`](https://totaldrop.app/donate/) · [`x`](https://x.com/totaldropapp) · [`instagram`](https://www.instagram.com/totaldropapp/) · [`threads`](https://www.threads.com/@totaldropapp)
 
 <br>
 
