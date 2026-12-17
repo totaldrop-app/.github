@@ -10,7 +10,7 @@
 
 <br>
 
-[`totaldrop.app`](https://totaldrop.app) · [`download`](https://totaldrop.app/download/) · [`kanban #1`](https://github.com/orgs/totaldrop-app/projects/1) · [`protocol & adrs`](https://github.com/totaldrop-app/totaldrop-core/tree/main/docs) · [`roadmap`](https://totaldrop.app/roadmap/) · [`donate`](https://totaldrop.app/donate/) · [`x`](https://x.com/totaldropapp) · [`instagram`](https://www.instagram.com/totaldropapp/) · [`threads`](https://www.threads.com/@totaldropapp)
+[`totaldrop.app`](https://totaldrop.app) · [`download`](https://totaldrop.app/download/) · [`kanban #1`](https://github.com/orgs/totaldrop-app/projects/1) · [`protocol & adrs`](https://github.com/totaldrop-app/totaldrop-core/tree/main/docs) · [`roadmap`](https://totaldrop.app/roadmap/) · [`team`](https://totaldrop.app/team/) · [`brand`](https://totaldrop.app/brand/) · [`donate`](https://totaldrop.app/donate/) · [`x`](https://x.com/totaldropapp) · [`instagram`](https://www.instagram.com/totaldropapp/) · [`threads`](https://www.threads.com/@totaldropapp)
 
 <br>
 
@@ -48,19 +48,11 @@
 
 ## `02 //` Shipped Native Clients
 
-<div align="center">
-
-<img src="https://raw.githubusercontent.com/totaldrop-app/totaldrop/main/docs/assets/android.png" alt="TotalDrop on Android: home screen in light and dark mode, and a verified received transfer" width="840">
-
-<sub><code>ANDROID</code> · Material You &amp; Material 3 Expressive — follows system light/dark mode, dynamic colour, and 35 interface languages live</sub>
-
-<br><br>
-
-<img src="https://raw.githubusercontent.com/totaldrop-app/totaldrop/main/docs/assets/linux.png" alt="TotalDrop on Linux (Omarchy): native Qt 6 and QML taking colours, corners, fonts, and icons from the desktop" width="620">
-
-<sub><code>LINUX</code> · Native Qt 6 + QML on Wayland — adapts live to KDE Plasma, Hyprland, GNOME, and Omarchy themes without restarting</sub>
-
-</div>
+| Platform | UI Stack | Native Integration | Status |
+| :--- | :--- | :--- | :--- |
+| **`ANDROID`** | Flutter · Material You &amp; Material 3 Expressive | System light/dark mode, dynamic colour, share sheet, clipboard send, 35 languages live | [`● CLOSED BETA`](https://github.com/totaldrop-app/totaldrop#download) |
+| **`LINUX`** | Native Qt 6 + QML on Wayland | Live theme adaptation for KDE Plasma, Hyprland, GNOME, and Omarchy; Dolphin / Files / Nemo actions; `.pkg.tar.zst`, `.deb`, `.rpm`, Flatpak | `● BETA` |
+| **`CLI`** | Pure Safe Rust (`totaldrop-cli`) | Headless files, folders, and stdin/stdout text across Linux, macOS, and Windows | `● AVAILABLE` |
 
 ---
 
@@ -89,7 +81,7 @@ Every platform, packaging format, formal verifier, and fuzzing suite lives in it
 | `cli` | **[`totaldrop-cli`](https://github.com/totaldrop-app/totaldrop-cli)** | Universal headless Rust CLI (`totaldrop`) across Linux, macOS &amp; Windows (`x86_64`, `arm64`, `riscv64`) | `○ SPLIT` |
 | `bsd` | **[`totaldrop-freebsd`](https://github.com/totaldrop-app/totaldrop-freebsd)** | Native FreeBSD port &amp; `pkg` units (`x86_64`, `arm64`, `riscv64`) | `○ SPLIT` |
 | `bsd` | **[`totaldrop-openbsd`](https://github.com/totaldrop-app/totaldrop-openbsd)** | Native OpenBSD port &amp; `pkg` units (`x86_64`, `arm64`, `riscv64`) | `○ SPLIT` |
-| `mobile` | **[`totaldrop-android`](https://github.com/totaldrop-app/totaldrop-android)** | Native Material 3 Expressive Android phone, tablet &amp; foldable client (`16 KB` ELF · `play-aab`, `fdroid-apk`, `split-apk`) | `● CLOSED BETA` |
+| `mobile` | **[`totaldrop-android`](https://github.com/totaldrop-app/totaldrop-android)** | Native Material 3 Expressive Android phone, tablet &amp; foldable client (`16 KB` ELF · `play-aab`, `fdroid-apk`, `split-apk`) | [`● CLOSED BETA`](https://github.com/totaldrop-app/totaldrop#download) |
 | `mobile` | **[`totaldrop-ios`](https://github.com/totaldrop-app/totaldrop-ios)** | Native Swift 6 / SwiftUI iOS client &amp; Share Extension (`arm64` &amp; Simulator XCFramework) | `○ SPLIT` |
 | `tablet` | **[`totaldrop-ipados`](https://github.com/totaldrop-app/totaldrop-ipados)** | Native Swift 6 / SwiftUI iPadOS client (Stage Manager, Split View, Drag &amp; Drop, keyboard shortcuts) | `○ SPLIT` |
 | `wearable` | **[`totaldrop-wearos`](https://github.com/totaldrop-app/totaldrop-wearos)** | Native Jetpack Compose for Wear OS client (quick-code receive, 4-word SAS, Ghost Ring handoff) | `○ OPEN` |
