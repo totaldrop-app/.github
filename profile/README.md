@@ -50,9 +50,9 @@
 
 | Platform | UI Stack | Native Integration | Status |
 | :--- | :--- | :--- | :--- |
-| **`ANDROID`** | Flutter · Material You &amp; Material 3 Expressive | System light/dark mode, dynamic colour, share sheet, clipboard send, 35 languages live | `● CLOSED BETA` |
+| **`ANDROID`** | Flutter · Material You &amp; Material 3 Expressive | System light/dark mode, dynamic colour, share sheet, clipboard send, 35 languages live | [`● CLOSED BETA`](https://github.com/totaldrop-app/totaldrop#download) |
 | **`LINUX`** | Native Qt 6 + QML on Wayland | Live theme adaptation for KDE Plasma, Hyprland, GNOME, and Omarchy; Dolphin / Files / Nemo actions; `.pkg.tar.zst`, `.deb`, `.rpm`, Flatpak | `● BETA` |
-| **`CLI`** | Pure Safe Rust (`totaldrop-cli`) | Headless files, folders, and stdin/stdout text across Linux, macOS, Windows, FreeBSD, and OpenBSD | `● AVAILABLE` |
+| **`CLI`** | Pure Safe Rust (`totaldrop-cli`) | Headless files, folders, and stdin/stdout text across Linux, macOS, and Windows | `● AVAILABLE` |
 
 ---
 
@@ -81,7 +81,7 @@ Every platform, packaging format, formal verifier, and fuzzing suite lives in it
 | `cli` | **[`totaldrop-cli`](https://github.com/totaldrop-app/totaldrop-cli)** | Universal headless Rust CLI (`totaldrop`) across Linux, macOS &amp; Windows (`x86_64`, `arm64`, `riscv64`) | `○ SPLIT` |
 | `bsd` | **[`totaldrop-freebsd`](https://github.com/totaldrop-app/totaldrop-freebsd)** | Native FreeBSD port &amp; `pkg` units (`x86_64`, `arm64`, `riscv64`) | `○ SPLIT` |
 | `bsd` | **[`totaldrop-openbsd`](https://github.com/totaldrop-app/totaldrop-openbsd)** | Native OpenBSD port &amp; `pkg` units (`x86_64`, `arm64`, `riscv64`) | `○ SPLIT` |
-| `mobile` | **[`totaldrop-android`](https://github.com/totaldrop-app/totaldrop-android)** | Native Material 3 Expressive Android phone, tablet &amp; foldable client (`16 KB` ELF · `play-aab`, `fdroid-apk`, `split-apk`) | `● CLOSED BETA` |
+| `mobile` | **[`totaldrop-android`](https://github.com/totaldrop-app/totaldrop-android)** | Native Material 3 Expressive Android phone, tablet &amp; foldable client (`16 KB` ELF · `play-aab`, `fdroid-apk`, `split-apk`) | [`● CLOSED BETA`](https://github.com/totaldrop-app/totaldrop#download) |
 | `mobile` | **[`totaldrop-ios`](https://github.com/totaldrop-app/totaldrop-ios)** | Native Swift 6 / SwiftUI iOS client &amp; Share Extension (`arm64` &amp; Simulator XCFramework) | `○ SPLIT` |
 | `tablet` | **[`totaldrop-ipados`](https://github.com/totaldrop-app/totaldrop-ipados)** | Native Swift 6 / SwiftUI iPadOS client (Stage Manager, Split View, Drag &amp; Drop, keyboard shortcuts) | `○ SPLIT` |
 | `wearable` | **[`totaldrop-wearos`](https://github.com/totaldrop-app/totaldrop-wearos)** | Native Jetpack Compose for Wear OS client (quick-code receive, 4-word SAS, Ghost Ring handoff) | `○ OPEN` |
