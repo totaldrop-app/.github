@@ -266,6 +266,57 @@ class SyncRoadmapKvTests(unittest.TestCase):
             ["totaldrop#541", "totaldrop#32"],
         )
 
+        self.assertEqual(
+            extract_pr_issue_refs(
+                "totaldrop",
+                {
+                    "title": 'Revert "fix #29"',
+                    "body": "Refs #32",
+                },
+            ),
+            ["totaldrop#32"],
+        )
+
+    def test_build_roadmap_snapshot_skips_unconfigured_repo_pr_attachment(self) -> None:
+        responses = {
+            "https://api.github.com/repos/totaldrop-app/totaldrop/milestones?state=all&per_page=30": [],
+            "https://api.github.com/orgs/totaldrop-app/repos?per_page=100&type=public": [
+                {"name": "totaldrop", "archived": False, "open_issues_count": 2},
+                {"name": "totaldrop-extra-unconfigured", "archived": False, "open_issues_count": 1},
+            ],
+            "https://api.github.com/repos/totaldrop-app/totaldrop/pulls?state=open&per_page=100": [],
+            "https://api.github.com/repos/totaldrop-app/totaldrop-extra-unconfigured/pulls?state=open&per_page=100": [
+                {
+                    "number": 7,
+                    "draft": False,
+                    "title": "chore: cross-repo note",
+                    "body": "Closes totaldrop-app/totaldrop#32",
+                    "author_association": "OWNER",
+                    "user": {"type": "User"},
+                }
+            ],
+            "https://api.github.com/repos/totaldrop-app/totaldrop/issues/29": {"state": "closed"},
+            "https://api.github.com/repos/totaldrop-app/totaldrop/issues/32": {"state": "open"},
+        }
+
+        def fake_req(url: str, **_kwargs: object) -> tuple[int, str]:
+            self.assertIn(url, responses, f"unexpected URL: {url}")
+            return 200, json.dumps(responses[url])
+
+        snap = build_roadmap_snapshot(
+            org="totaldrop-app",
+            board_snapshot=SAMPLE_BOARD,
+            token="test",
+            config=SAMPLE_CONFIG,
+            versions_doc=SAMPLE_VERSIONS,
+            requester=fake_req,
+            now=datetime(2026, 12, 18, 12, 30, 0, tzinfo=timezone.utc),
+        )
+        self.assertEqual(validate_roadmap_snapshot(snap, SAMPLE_CONFIG), [])
+        self.assertEqual(snap["org_prs"], {"ready": 1, "draft": 0})
+        self.assertEqual(snap["items"]["rm.x4"]["prs"], [])
+        self.assertEqual(snap["items"]["rm.x4"]["status"], "planned")
+
     def test_build_roadmap_snapshot_paginates_over_100_open_prs(self) -> None:
         page1_prs = [
             {

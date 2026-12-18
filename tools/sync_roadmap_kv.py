@@ -257,12 +257,12 @@ def extract_pr_issue_refs(repo_name: str, pr: dict[str, Any]) -> list[str]:
        no primary closing directive is present.
     """
     title = str(pr.get("title") or "")
-    text = f"{title}\n{pr.get('body') or ''}"
+    body = str(pr.get("body") or "")
 
-    def _collect(pattern: re.Pattern[str]) -> list[str]:
+    def _collect(pattern: re.Pattern[str], source: str) -> list[str]:
         found: list[str] = []
         seen: set[str] = set()
-        for match in pattern.finditer(text):
+        for match in pattern.finditer(source):
             repo = (match.group(1) or repo_name).lower()
             num = int(match.group(2) or match.group(3))
             if num > 0:
@@ -272,11 +272,11 @@ def extract_pr_issue_refs(repo_name: str, pr: dict[str, Any]) -> list[str]:
                     found.append(ref)
         return found
 
-    primary = _collect(PRIMARY_LINK_ISSUE_RE)
+    primary = _collect(PRIMARY_LINK_ISSUE_RE, body)
     if primary:
         return primary
 
-    fallback = _collect(FALLBACK_LINK_ISSUE_RE)
+    fallback = _collect(FALLBACK_LINK_ISSUE_RE, body)
     seen_fb = set(fallback)
     for match in TITLE_ISSUE_RE.finditer(title):
         num = int(match.group(1))
@@ -389,6 +389,7 @@ def build_roadmap_snapshot(
         versions_doc = _github_get_file_json(org, main_repo, "versions.json", token, requester)
 
     main_repo = str(config.get("main_repo") or "totaldrop")
+    allowed_repos = allowed_repos_from_config(config)
     comp = versions_doc.get("components") or {}
     versions = {
         "core": str(comp["core"]["version"]),
@@ -455,10 +456,11 @@ def build_roadmap_snapshot(
             r_count += 1
             entry = {"repo": rname, "n": int(pr["number"]), "state": st}
             repo_pr_list.append(entry)
-            for ref_key in extract_pr_issue_refs(rname, pr):
-                bucket = pr_by_issue.setdefault(ref_key, [])
-                if not any(x["repo"] == rname and x["n"] == pr["number"] for x in bucket):
-                    bucket.append(entry)
+            if rname in allowed_repos:
+                for ref_key in extract_pr_issue_refs(rname, pr):
+                    bucket = pr_by_issue.setdefault(ref_key, [])
+                    if not any(x["repo"] == rname and x["n"] == pr["number"] for x in bucket):
+                        bucket.append(entry)
         prs_by_repo[rname] = repo_pr_list
         repo_pr_counts[rname] = r_count
         repo_open_issues[rname] = max(0, int(repo_meta.get("open_issues_count") or 0) - len(prs))
