@@ -242,6 +242,80 @@ class SyncRoadmapKvTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertFalse(out.exists())
 
+    def test_extract_pr_issue_refs_prefers_closing_over_refs(self) -> None:
+        from sync_roadmap_kv import extract_pr_issue_refs
+
+        self.assertEqual(
+            extract_pr_issue_refs(
+                "totaldrop",
+                {
+                    "title": "feat(core): fix transfer (#541)",
+                    "body": "Closes #29\nRefs #541\nPart of #99",
+                },
+            ),
+            ["totaldrop#29"],
+        )
+        self.assertEqual(
+            extract_pr_issue_refs(
+                "totaldrop",
+                {
+                    "title": "feat(core): work (#32)",
+                    "body": "Refs #541",
+                },
+            ),
+            ["totaldrop#541", "totaldrop#32"],
+        )
+
+    def test_build_roadmap_snapshot_paginates_over_100_open_prs(self) -> None:
+        page1_prs = [
+            {
+                "number": idx,
+                "draft": False,
+                "title": f"feat: pr {idx}",
+                "body": "",
+                "author_association": "OWNER",
+                "user": {"type": "User"},
+            }
+            for idx in range(1, 101)
+        ]
+        page2_prs = [
+            {
+                "number": 101,
+                "draft": False,
+                "title": "feat: tracked on page 2",
+                "body": "Closes #32",
+                "author_association": "OWNER",
+                "user": {"type": "User"},
+            }
+        ]
+        responses = {
+            "https://api.github.com/repos/totaldrop-app/totaldrop/milestones?state=all&per_page=30": [],
+            "https://api.github.com/orgs/totaldrop-app/repos?per_page=100&type=public": [
+                {"name": "totaldrop", "archived": False, "open_issues_count": 105},
+            ],
+            "https://api.github.com/repos/totaldrop-app/totaldrop/pulls?state=open&per_page=100": page1_prs,
+            "https://api.github.com/repos/totaldrop-app/totaldrop/pulls?state=open&per_page=100&page=2": page2_prs,
+            "https://api.github.com/repos/totaldrop-app/totaldrop/issues/29": {"state": "closed"},
+            "https://api.github.com/repos/totaldrop-app/totaldrop/issues/32": {"state": "open"},
+        }
+
+        def fake_req(url: str, **_kwargs: object) -> tuple[int, str]:
+            self.assertIn(url, responses, f"unexpected URL: {url}")
+            return 200, json.dumps(responses[url])
+
+        snap = build_roadmap_snapshot(
+            org="totaldrop-app",
+            board_snapshot=SAMPLE_BOARD,
+            token="test",
+            config=SAMPLE_CONFIG,
+            versions_doc=SAMPLE_VERSIONS,
+            requester=fake_req,
+            now=datetime(2026, 12, 18, 12, 30, 0, tzinfo=timezone.utc),
+        )
+        self.assertEqual(snap["org_prs"], {"ready": 101, "draft": 0})
+        self.assertEqual(snap["items"]["rm.x4"]["status"], "in_review")
+        self.assertEqual(snap["items"]["rm.x4"]["prs"], [{"repo": "totaldrop", "n": 101, "state": "ready"}])
+
 
 if __name__ == "__main__":
     unittest.main()

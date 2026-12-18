@@ -27,8 +27,12 @@ ISO_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 REPO_RE = re.compile(r"^(?:\.github|[a-z0-9][a-z0-9._-]{0,63})$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[a-z0-9]+(?:\.[a-z0-9]+)*)?$")
 CF_HEX_ID_RE = re.compile(r"^[a-f0-9]{32}$")
-LINK_ISSUE_RE = re.compile(
-    r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?|part\s+of):?\s+"
+PRIMARY_LINK_ISSUE_RE = re.compile(
+    r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+"
+    r"(?:(?:totaldrop-app/)?([a-z0-9._-]+)#(\d+)|#(\d+))\b"
+)
+FALLBACK_LINK_ISSUE_RE = re.compile(
+    r"(?i)\b(?:refs?|part\s+of):?\s+"
     r"(?:(?:totaldrop-app/)?([a-z0-9._-]+)#(\d+)|#(\d+))\b"
 )
 
@@ -245,19 +249,43 @@ TITLE_ISSUE_RE = re.compile(r"\(\s*#(\d+)(?:\s*,|\s*\))")
 
 
 def extract_pr_issue_refs(repo_name: str, pr: dict[str, Any]) -> list[str]:
+    """Extract linked issue refs using two-tier precedence matching export_project_board.py.
+
+    1. Primary closing directives (`Closes`/`Fixes`/`Resolves`) take precedence so a
+       PR closing `#29` that merely mentions `Refs #541` does not mark `#541` as `in_review`.
+    2. Fallback directives (`Refs`/`Part of`) and title `(#N)` markers apply only when
+       no primary closing directive is present.
+    """
     title = str(pr.get("title") or "")
     text = f"{title}\n{pr.get('body') or ''}"
-    refs: list[str] = []
-    for match in LINK_ISSUE_RE.finditer(text):
-        repo = match.group(1) or repo_name
-        num = int(match.group(2) or match.group(3))
-        if num > 0:
-            refs.append(f"{repo}#{num}")
+
+    def _collect(pattern: re.Pattern[str]) -> list[str]:
+        found: list[str] = []
+        seen: set[str] = set()
+        for match in pattern.finditer(text):
+            repo = (match.group(1) or repo_name).lower()
+            num = int(match.group(2) or match.group(3))
+            if num > 0:
+                ref = f"{repo}#{num}"
+                if ref not in seen:
+                    seen.add(ref)
+                    found.append(ref)
+        return found
+
+    primary = _collect(PRIMARY_LINK_ISSUE_RE)
+    if primary:
+        return primary
+
+    fallback = _collect(FALLBACK_LINK_ISSUE_RE)
+    seen_fb = set(fallback)
     for match in TITLE_ISSUE_RE.finditer(title):
         num = int(match.group(1))
         if num > 0:
-            refs.append(f"{repo_name}#{num}")
-    return refs
+            ref = f"{repo_name.lower()}#{num}"
+            if ref not in seen_fb:
+                seen_fb.add(ref)
+                fallback.append(ref)
+    return fallback
 
 
 def derive_item_status(
@@ -307,6 +335,28 @@ def _github_get_json(url: str, token: str, requester: Callable[..., tuple[int, s
     return json.loads(raw)
 
 
+def _github_get_paginated_json(
+    base_url: str,
+    token: str,
+    *,
+    per_page: int,
+    requester: Callable[..., tuple[int, str]] = _http_json,
+    max_pages: int = 50,
+) -> list[Any]:
+    """Fetch all pages of a GitHub REST list endpoint, preserving page-1 URL shape."""
+    results: list[Any] = []
+    sep = "&" if "?" in base_url else "?"
+    for page in range(1, max_pages + 1):
+        url = base_url if page == 1 else f"{base_url}{sep}page={page}"
+        batch = _github_get_json(url, token, requester)
+        if not isinstance(batch, list):
+            raise RoadmapSyncError(f"GitHub API {url} did not return a JSON list")
+        results.extend(batch)
+        if len(batch) < per_page:
+            break
+    return results
+
+
 def _github_get_file_json(
     org: str,
     repo: str,
@@ -348,10 +398,11 @@ def build_roadmap_snapshot(
         "server": str(comp["server"]["version"]),
     }
 
-    milestones_raw = _github_get_json(
+    milestones_raw = _github_get_paginated_json(
         f"{GITHUB_API}/repos/{org}/{main_repo}/milestones?state=all&per_page=30",
         token,
-        requester,
+        per_page=30,
+        requester=requester,
     )
     milestones: dict[str, dict[str, int]] = {}
     for ms in milestones_raw:
@@ -364,7 +415,12 @@ def build_roadmap_snapshot(
             "pct": round((closed / total) * 100) if total > 0 else 0,
         }
 
-    repos_raw = _github_get_json(f"{GITHUB_API}/orgs/{org}/repos?per_page=100&type=public", token, requester)
+    repos_raw = _github_get_paginated_json(
+        f"{GITHUB_API}/orgs/{org}/repos?per_page=100&type=public",
+        token,
+        per_page=100,
+        requester=requester,
+    )
     active_repos = [r for r in repos_raw if not r.get("archived")]
 
     pr_by_issue: dict[str, list[dict[str, Any]]] = {}
@@ -376,7 +432,12 @@ def build_roadmap_snapshot(
 
     for repo_meta in active_repos:
         rname = str(repo_meta["name"])
-        prs = _github_get_json(f"{GITHUB_API}/repos/{org}/{rname}/pulls?state=open&per_page=100", token, requester)
+        prs = _github_get_paginated_json(
+            f"{GITHUB_API}/repos/{org}/{rname}/pulls?state=open&per_page=100",
+            token,
+            per_page=100,
+            requester=requester,
+        )
         r_count = 0
         repo_pr_list: list[dict[str, Any]] = []
         for pr in prs:
