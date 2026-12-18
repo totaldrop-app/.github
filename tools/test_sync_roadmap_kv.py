@@ -163,6 +163,18 @@ class SyncRoadmapKvTests(unittest.TestCase):
         self.assertEqual(snap["milestones"]["1"], {"open": 3, "closed": 11, "pct": 79})
 
     def test_validate_rejects_disallowed_repo_and_bad_enum(self) -> None:
+        dot_github = {
+            "schema": 1,
+            "generated_at": "2026-12-18T12:30:00Z",
+            "versions": {"core": "0.2.0-beta.6", "android": "0.4.0-beta.1", "linux": "0.3.0-beta.7", "server": "0.1.0-beta.1"},
+            "kanban": {"total": 10, "done": 5, "in_review": 2, "in_progress": 1, "backlog": 2},
+            "org_prs": {"ready": 1, "draft": 0},
+            "milestones": {"1": {"open": 1, "closed": 1, "pct": 50}},
+            "items": {"rm.x1": {"status": "in_review", "issues": [{"repo": ".github", "n": 27, "state": "open"}], "prs": [{"repo": ".github", "n": 28, "state": "ready"}]}},
+            "platforms": [],
+        }
+        self.assertEqual(validate_roadmap_snapshot(dot_github, SAMPLE_CONFIG), [])
+
         bad = {
             "schema": 1,
             "generated_at": "2026-12-18T12:30:00Z",
