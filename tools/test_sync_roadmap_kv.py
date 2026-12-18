@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 The TotalDrop Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Unit tests for tools/sync_roadmap_kv.py."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from sync_roadmap_kv import (
+    RoadmapSyncError,
+    build_roadmap_snapshot,
+    content_digest,
+    derive_item_status,
+    extract_kanban_counts,
+    push_to_cloudflare_kv,
+    validate_roadmap_snapshot,
+)
+
+
+SAMPLE_CONFIG = {
+    "schema": 1,
+    "org": "totaldrop-app",
+    "main_repo": "totaldrop",
+    "project_number": 1,
+    "phases": [
+        {
+            "id": "now",
+            "items": [
+                {
+                    "id": "rm.x1",
+                    "default_status": "in_progress",
+                    "issues": [{"repo": "totaldrop", "n": 29}],
+                },
+                {
+                    "id": "rm.x4",
+                    "default_status": "planned",
+                    "issues": [{"repo": "totaldrop", "n": 32}],
+                },
+            ],
+        }
+    ],
+    "not_planned": [],
+    "platforms": [
+        {"id": "linux", "repo": "totaldrop-linux", "default_status": "beta", "version_component": "linux"},
+        {"id": "windows", "repo": "totaldrop-windows", "default_status": "in_review"},
+    ],
+}
+
+SAMPLE_VERSIONS = {
+    "schema": 1,
+    "components": {
+        "core": {"version": "0.2.0-beta.6"},
+        "android": {"version": "0.4.0-beta.1", "build": 15},
+        "linux": {"version": "0.3.0-beta.7"},
+        "server": {"version": "0.1.0-beta.1"},
+    },
+}
+
+SAMPLE_BOARD = {
+    "columns": [
+        {"name": "Done", "count": 246},
+        {"name": "In review", "count": 50},
+        {"name": "In progress", "count": 21},
+        {"name": "Backlog", "count": 58},
+    ]
+}
+
+
+class SyncRoadmapKvTests(unittest.TestCase):
+    def test_extract_kanban_counts(self) -> None:
+        self.assertEqual(
+            extract_kanban_counts(SAMPLE_BOARD),
+            {"total": 375, "done": 246, "in_review": 50, "in_progress": 21, "backlog": 58},
+        )
+
+    def test_derive_item_status_priority(self) -> None:
+        self.assertEqual(derive_item_status({"default_status": "planned"}, [{"state": "closed"}], []), "done")
+        self.assertEqual(
+            derive_item_status({"default_status": "planned"}, [{"state": "open"}], [{"state": "ready"}]),
+            "in_review",
+        )
+        self.assertEqual(
+            derive_item_status({"default_status": "planned"}, [{"state": "open"}], [{"state": "draft"}]),
+            "in_progress",
+        )
+
+    def test_build_roadmap_snapshot_filters_bots_and_untrusted_prs(self) -> None:
+        responses = {
+            "https://api.github.com/repos/totaldrop-app/totaldrop/milestones?state=all&per_page=30": [
+                {"number": 1, "open_issues": 3, "closed_issues": 11},
+                {"number": 2, "open_issues": 3, "closed_issues": 1},
+            ],
+            "https://api.github.com/orgs/totaldrop-app/repos?per_page=100&type=public": [
+                {"name": "totaldrop", "archived": False, "open_issues_count": 10},
+                {"name": "totaldrop-linux", "archived": False, "open_issues_count": 3},
+                {"name": "totaldrop-windows", "archived": False, "open_issues_count": 5},
+            ],
+            "https://api.github.com/repos/totaldrop-app/totaldrop/pulls?state=open&per_page=100": [
+                {
+                    "number": 815,
+                    "draft": False,
+                    "title": "feat(core): PathSocket upgrade (#32)",
+                    "body": "Refs #32",
+                    "author_association": "OWNER",
+                    "user": {"type": "User"},
+                },
+                {
+                    "number": 900,
+                    "draft": False,
+                    "title": "spam",
+                    "body": "Closes #32",
+                    "author_association": "NONE",
+                    "user": {"type": "User"},
+                },
+                {
+                    "number": 901,
+                    "draft": False,
+                    "title": "bump deps",
+                    "body": "",
+                    "author_association": "CONTRIBUTOR",
+                    "user": {"type": "Bot"},
+                },
+            ],
+            "https://api.github.com/repos/totaldrop-app/totaldrop-linux/pulls?state=open&per_page=100": [],
+            "https://api.github.com/repos/totaldrop-app/totaldrop-windows/pulls?state=open&per_page=100": [
+                {
+                    "number": 9,
+                    "draft": True,
+                    "title": "feat(windows): draft",
+                    "body": "",
+                    "author_association": "MEMBER",
+                    "user": {"type": "User"},
+                }
+            ],
+            "https://api.github.com/repos/totaldrop-app/totaldrop/issues/29": {"state": "closed"},
+            "https://api.github.com/repos/totaldrop-app/totaldrop/issues/32": {"state": "open"},
+        }
+
+        def fake_req(url: str, **_kwargs: object) -> tuple[int, str]:
+            self.assertIn(url, responses, f"unexpected URL: {url}")
+            return 200, json.dumps(responses[url])
+
+        snap = build_roadmap_snapshot(
+            org="totaldrop-app",
+            board_snapshot=SAMPLE_BOARD,
+            token="test",
+            config=SAMPLE_CONFIG,
+            versions_doc=SAMPLE_VERSIONS,
+            requester=fake_req,
+            now=datetime(2026, 12, 18, 12, 30, 0, tzinfo=timezone.utc),
+        )
+        self.assertEqual(validate_roadmap_snapshot(snap, SAMPLE_CONFIG), [])
+        self.assertEqual(snap["org_prs"], {"ready": 1, "draft": 1})
+        self.assertEqual(snap["items"]["rm.x1"]["status"], "done")
+        self.assertEqual(snap["items"]["rm.x4"]["status"], "in_review")
+        self.assertEqual(snap["items"]["rm.x4"]["prs"], [{"repo": "totaldrop", "n": 815, "state": "ready"}])
+        self.assertEqual(snap["milestones"]["1"], {"open": 3, "closed": 11, "pct": 79})
+
+    def test_validate_rejects_disallowed_repo_and_bad_enum(self) -> None:
+        bad = {
+            "schema": 1,
+            "generated_at": "2026-12-18T12:30:00Z",
+            "versions": {"core": "0.2.0-beta.6", "android": "0.4.0-beta.1", "linux": "0.3.0-beta.7", "server": "0.1.0-beta.1"},
+            "kanban": {"total": 10, "done": 5, "in_review": 2, "in_progress": 1, "backlog": 2},
+            "org_prs": {"ready": 1, "draft": 0},
+            "milestones": {"1": {"open": 1, "closed": 1, "pct": 50}},
+            "items": {"rm.x1": {"status": "<script>", "issues": [{"repo": "../evil", "n": 1, "state": "open"}], "prs": []}},
+            "platforms": [],
+        }
+        errs = validate_roadmap_snapshot(bad, SAMPLE_CONFIG)
+        self.assertTrue(any("status invalid" in e for e in errs))
+        self.assertTrue(any("issues contains invalid entry" in e for e in errs))
+
+    def test_push_to_cloudflare_kv_skips_when_digest_matches_and_puts_on_diff(self) -> None:
+        snap_a = {
+            "schema": 1,
+            "generated_at": "2026-12-18T12:30:00Z",
+            "kanban": {"total": 10, "done": 5},
+        }
+        snap_same_later = {
+            "schema": 1,
+            "generated_at": "2026-12-18T12:45:00Z",
+            "kanban": {"total": 10, "done": 5},
+        }
+        self.assertEqual(content_digest(snap_a), content_digest(snap_same_later))
+
+        calls: list[tuple[str, str]] = []
+
+        def fake_cf_unchanged(url: str, *, method: str = "GET", **_kwargs: object) -> tuple[int, str]:
+            calls.append((method, url))
+            return 200, json.dumps(snap_a)
+
+        acc = "a" * 32
+        ns = "b" * 32
+        self.assertFalse(
+            push_to_cloudflare_kv(snap_same_later, account_id=acc, namespace_id=ns, api_token="tok", requester=fake_cf_unchanged)
+        )
+        self.assertEqual([c[0] for c in calls], ["GET"])
+
+        calls.clear()
+
+        def fake_cf_changed(url: str, *, method: str = "GET", **_kwargs: object) -> tuple[int, str]:
+            calls.append((method, url))
+            if method == "GET":
+                return 404, ""
+            return 200, '{"success":true}'
+
+        self.assertTrue(
+            push_to_cloudflare_kv(snap_a, account_id=acc, namespace_id=ns, api_token="tok", requester=fake_cf_changed)
+        )
+        self.assertEqual([c[0] for c in calls], ["GET", "PUT"])
+
+        with self.assertRaises(RoadmapSyncError):
+            push_to_cloudflare_kv(snap_a, account_id="../bad", namespace_id=ns, api_token="tok", requester=fake_cf_changed)
+
+    def test_cli_skips_cleanly_when_board_snapshot_private(self) -> None:
+        from sync_roadmap_kv import main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            board = Path(tmp) / "project-1-snapshot.json"
+            out = Path(tmp) / "roadmap-live.json"
+            board.write_text(json.dumps({"skipped_private": True}), encoding="utf-8")
+            rc = main(["--board-snapshot", str(board), "--out", str(out), "--push-kv"])
+            self.assertEqual(rc, 0)
+            self.assertFalse(out.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
