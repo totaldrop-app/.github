@@ -77,6 +77,7 @@ jobs:
             --push-kv
 
       - name: Upload Project #1 snapshot artifact
+        if: "!cancelled()"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: project-1-snapshot

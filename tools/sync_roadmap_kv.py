@@ -24,7 +24,7 @@ CLOUDFLARE_API = "https://api.cloudflare.com/client/v4"
 KV_KEY = "live_v1"
 
 ISO_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
-REPO_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
+REPO_RE = re.compile(r"^(?:\.github|[a-z0-9][a-z0-9._-]{0,63})$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[a-z0-9]+(?:\.[a-z0-9]+)*)?$")
 CF_HEX_ID_RE = re.compile(r"^[a-f0-9]{32}$")
 LINK_ISSUE_RE = re.compile(
