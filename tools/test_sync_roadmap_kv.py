@@ -276,6 +276,17 @@ class SyncRoadmapKvTests(unittest.TestCase):
             ),
             ["totaldrop#32"],
         )
+        huge = "9" * 5000
+        self.assertEqual(
+            extract_pr_issue_refs(
+                "totaldrop",
+                {
+                    "title": f"feat: huge (#{huge}) (#32)",
+                    "body": f"Closes #{huge}\nRefs #{huge}",
+                },
+            ),
+            ["totaldrop#32"],
+        )
 
     def test_build_roadmap_snapshot_skips_unconfigured_repo_pr_attachment(self) -> None:
         responses = {

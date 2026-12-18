@@ -29,11 +29,11 @@ SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[a-z0-9]+(?:\.[a-z0-9]+)*)?$")
 CF_HEX_ID_RE = re.compile(r"^[a-f0-9]{32}$")
 PRIMARY_LINK_ISSUE_RE = re.compile(
     r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+"
-    r"(?:(?:totaldrop-app/)?([a-z0-9._-]+)#(\d+)|#(\d+))\b"
+    r"(?:(?:totaldrop-app/)?([a-z0-9._-]+)#(\d{1,9})|#(\d{1,9}))\b"
 )
 FALLBACK_LINK_ISSUE_RE = re.compile(
     r"(?i)\b(?:refs?|part\s+of):?\s+"
-    r"(?:(?:totaldrop-app/)?([a-z0-9._-]+)#(\d+)|#(\d+))\b"
+    r"(?:(?:totaldrop-app/)?([a-z0-9._-]+)#(\d{1,9})|#(\d{1,9}))\b"
 )
 
 ALLOWED_ITEM_STATUSES = frozenset({"done", "in_review", "in_progress", "planned", "not_planned"})
@@ -245,7 +245,7 @@ def extract_kanban_counts(board_snapshot: dict[str, Any]) -> dict[str, int]:
     return counts
 
 
-TITLE_ISSUE_RE = re.compile(r"\(\s*#(\d+)(?:\s*,|\s*\))")
+TITLE_ISSUE_RE = re.compile(r"\(\s*#(\d{1,9})(?:\s*,|\s*\))")
 
 
 def extract_pr_issue_refs(repo_name: str, pr: dict[str, Any]) -> list[str]:
