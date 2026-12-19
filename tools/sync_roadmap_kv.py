@@ -503,7 +503,7 @@ def build_roadmap_snapshot(
     def get_issue_state(rname: str, num: int) -> str:
         key = f"{rname}#{num}"
         if key not in issue_cache:
-            data = _github_get_json(f"{GITHUB_API}/repos/{org}/{rname}/issues/{num}", token, requester)
+            data = _github_get_json(f"{GITHUB_API}/repos/{org}/{rname}/issues/{num}", token, actual_requester)
             issue_cache[key] = "closed" if data.get("state") == "closed" else "open"
         return issue_cache[key]
 
