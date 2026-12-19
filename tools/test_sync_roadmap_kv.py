@@ -378,6 +378,101 @@ class SyncRoadmapKvTests(unittest.TestCase):
         self.assertEqual(snap["items"]["rm.x4"]["status"], "in_review")
         self.assertEqual(snap["items"]["rm.x4"]["prs"], [{"repo": "totaldrop", "n": 101, "state": "ready"}])
 
+    def test_derive_item_status_respects_done_when_issues_closed_opt_out(self) -> None:
+        cfg = {"default_status": "in_progress", "done_when_issues_closed": False}
+        self.assertEqual(derive_item_status(cfg, [{"state": "closed"}], []), "in_progress")
+        self.assertEqual(derive_item_status(cfg, [{"state": "closed"}], [{"state": "ready"}]), "in_review")
+        self.assertEqual(derive_item_status(cfg, [{"state": "closed"}], [{"state": "draft"}]), "in_progress")
+        self.assertEqual(
+            derive_item_status({"default_status": "planned", "done_when_issues_closed": True}, [{"state": "closed"}], []),
+            "done",
+        )
+
+    def test_build_roadmap_snapshot_trusts_same_repo_human_pr_and_rejects_untrusted_fork(self) -> None:
+        responses = {
+            "https://api.github.com/repos/totaldrop-app/totaldrop/milestones?state=all&per_page=30": [],
+            "https://api.github.com/orgs/totaldrop-app/repos?per_page=100&type=public": [
+                {"name": "totaldrop", "archived": False, "open_issues_count": 4},
+            ],
+            "https://api.github.com/repos/totaldrop-app/totaldrop/pulls?state=open&per_page=100": [
+                {
+                    "number": 10,
+                    "draft": False,
+                    "title": "feat: same-repo member private membership",
+                    "body": "Refs #32",
+                    "author_association": "NONE",
+                    "user": {"type": "User"},
+                    "head": {"repo": {"full_name": "totaldrop-app/totaldrop"}},
+                    "base": {"repo": {"full_name": "totaldrop-app/totaldrop"}},
+                },
+                {
+                    "number": 11,
+                    "draft": False,
+                    "title": "spam fork missing assoc",
+                    "body": "Closes #32",
+                    "user": {"type": "User"},
+                    "head": {"repo": {"full_name": "evil/totaldrop"}},
+                    "base": {"repo": {"full_name": "totaldrop-app/totaldrop"}},
+                },
+                {
+                    "number": 12,
+                    "draft": False,
+                    "title": "spam fork contributor",
+                    "body": "Closes #32",
+                    "author_association": "CONTRIBUTOR",
+                    "user": {"type": "User"},
+                    "head": {"repo": {"full_name": "stranger/totaldrop"}},
+                    "base": {"repo": {"full_name": "totaldrop-app/totaldrop"}},
+                },
+                {
+                    "number": 13,
+                    "draft": True,
+                    "title": "feat: same-repo bot skipped",
+                    "body": "",
+                    "author_association": "NONE",
+                    "user": {"type": "Bot"},
+                    "head": {"repo": {"full_name": "totaldrop-app/totaldrop"}},
+                    "base": {"repo": {"full_name": "totaldrop-app/totaldrop"}},
+                },
+            ],
+            "https://api.github.com/repos/totaldrop-app/totaldrop/issues/29": {"state": "closed"},
+            "https://api.github.com/repos/totaldrop-app/totaldrop/issues/32": {"state": "open"},
+        }
+
+        def fake_req(url: str, **_kwargs: object) -> tuple[int, str]:
+            self.assertIn(url, responses, f"unexpected URL: {url}")
+            return 200, json.dumps(responses[url])
+
+        snap = build_roadmap_snapshot(
+            org="totaldrop-app",
+            board_snapshot=SAMPLE_BOARD,
+            token="test",
+            config=SAMPLE_CONFIG,
+            versions_doc=SAMPLE_VERSIONS,
+            requester=fake_req,
+            now=datetime(2026, 12, 18, 12, 30, 0, tzinfo=timezone.utc),
+        )
+        self.assertEqual(snap["org_prs"], {"ready": 1, "draft": 0})
+        self.assertEqual(snap["items"]["rm.x4"]["prs"], [{"repo": "totaldrop", "n": 10, "state": "ready"}])
+
+    def test_cli_skips_on_missing_roadmap_config_404_and_fails_on_500(self) -> None:
+        from unittest.mock import patch
+        from sync_roadmap_kv import main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            board = Path(tmp) / "project-1-snapshot.json"
+            out = Path(tmp) / "roadmap-live.json"
+            board.write_text(json.dumps(SAMPLE_BOARD), encoding="utf-8")
+
+            with patch("sync_roadmap_kv._http_json", return_value=(404, '{"message":"Not Found"}')):
+                rc_404 = main(["--board-snapshot", str(board), "--out", str(out)])
+            self.assertEqual(rc_404, 0)
+            self.assertFalse(out.exists())
+
+            with patch("sync_roadmap_kv._http_json", return_value=(500, '{"message":"Server Error"}')):
+                rc_500 = main(["--board-snapshot", str(board), "--out", str(out)])
+            self.assertEqual(rc_500, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
