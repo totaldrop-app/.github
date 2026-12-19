@@ -358,7 +358,11 @@ def _github_get_paginated_json(
     requester: Callable[..., tuple[int, str]] = _http_json,
     max_pages: int = 50,
 ) -> list[Any]:
-    """Fetch all pages of a GitHub REST list endpoint, preserving page-1 URL shape."""
+    """Fetch all pages of a GitHub REST list endpoint, preserving page-1 URL shape.
+
+    Raises RoadmapSyncError when ``max_pages`` pages are all full, because the
+    result would otherwise be silently truncated.
+    """
     results: list[Any] = []
     sep = "&" if "?" in base_url else "?"
     for page in range(1, max_pages + 1):
@@ -368,8 +372,11 @@ def _github_get_paginated_json(
             raise RoadmapSyncError(f"GitHub API {url} did not return a JSON list")
         results.extend(batch)
         if len(batch) < per_page:
-            break
-    return results
+            return results
+    raise RoadmapSyncError(
+        f"GitHub API {base_url} still had full pages after {max_pages} pages "
+        f"({per_page} per page); refusing to publish a truncated result"
+    )
 
 
 def _github_get_file_json(
