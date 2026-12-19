@@ -49,6 +49,10 @@ class RoadmapSyncError(RuntimeError):
     """Raised when roadmap snapshot generation, validation, or KV sync fails."""
 
 
+class RoadmapConfigNotFoundError(RoadmapSyncError):
+    """Raised when site/roadmap/config.json is not yet present on main (HTTP 404)."""
+
+
 def _is_nonneg_int(val: Any) -> bool:
     return isinstance(val, int) and not isinstance(val, bool) and 0 <= val <= 1_000_000
 
@@ -293,7 +297,11 @@ def derive_item_status(
     issues: list[dict[str, Any]],
     prs: list[dict[str, Any]],
 ) -> str:
-    if issues and all(i.get("state") == "closed" for i in issues):
+    if (
+        item_cfg.get("done_when_issues_closed", True) is not False
+        and issues
+        and all(i.get("state") == "closed" for i in issues)
+    ):
         return "done"
     if any(p.get("state") == "ready" for p in prs):
         return "in_review"
@@ -321,7 +329,13 @@ def _http_json(
         raise RoadmapSyncError(f"network error calling {url}: {exc.reason}") from exc
 
 
-def _github_get_json(url: str, token: str, requester: Callable[..., tuple[int, str]] = _http_json) -> Any:
+def _github_get_json(
+    url: str,
+    token: str,
+    requester: Callable[..., tuple[int, str]] = _http_json,
+    *,
+    not_found_error: type[RoadmapSyncError] = RoadmapSyncError,
+) -> Any:
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -331,7 +345,8 @@ def _github_get_json(url: str, token: str, requester: Callable[..., tuple[int, s
         headers["Authorization"] = f"Bearer {token}"
     status, raw = requester(url, method="GET", headers=headers)
     if status != 200:
-        raise RoadmapSyncError(f"GitHub API {url} returned HTTP {status}")
+        err_cls = not_found_error if status == 404 else RoadmapSyncError
+        raise err_cls(f"GitHub API {url} returned HTTP {status}")
     return json.loads(raw)
 
 
@@ -363,8 +378,15 @@ def _github_get_file_json(
     path: str,
     token: str,
     requester: Callable[..., tuple[int, str]] = _http_json,
+    *,
+    not_found_error: type[RoadmapSyncError] = RoadmapSyncError,
 ) -> Any:
-    payload = _github_get_json(f"{GITHUB_API}/repos/{org}/{repo}/contents/{path}?ref=main", token, requester)
+    payload = _github_get_json(
+        f"{GITHUB_API}/repos/{org}/{repo}/contents/{path}?ref=main",
+        token,
+        requester,
+        not_found_error=not_found_error,
+    )
     if not isinstance(payload, dict) or not payload.get("content"):
         raise RoadmapSyncError(f"Missing content for {org}/{repo}/{path}")
     decoded = base64.b64decode(str(payload["content"])).decode("utf-8")
@@ -378,15 +400,23 @@ def build_roadmap_snapshot(
     token: str,
     config: dict[str, Any] | None = None,
     versions_doc: dict[str, Any] | None = None,
-    requester: Callable[..., tuple[int, str]] = _http_json,
+    requester: Callable[..., tuple[int, str]] | None = None,
     now: datetime | None = None,
 ) -> dict[str, Any]:
     """Assemble a validated roadmap-live.json from live GitHub metadata and Project #1 counts."""
+    actual_requester = requester if requester is not None else _http_json
     main_repo = str((config or {}).get("main_repo") or "totaldrop")
     if config is None:
-        config = _github_get_file_json(org, main_repo, "site/roadmap/config.json", token, requester)
+        config = _github_get_file_json(
+            org,
+            main_repo,
+            "site/roadmap/config.json",
+            token,
+            actual_requester,
+            not_found_error=RoadmapConfigNotFoundError,
+        )
     if versions_doc is None:
-        versions_doc = _github_get_file_json(org, main_repo, "versions.json", token, requester)
+        versions_doc = _github_get_file_json(org, main_repo, "versions.json", token, actual_requester)
 
     main_repo = str(config.get("main_repo") or "totaldrop")
     allowed_repos = allowed_repos_from_config(config)
@@ -403,7 +433,7 @@ def build_roadmap_snapshot(
         f"{GITHUB_API}/repos/{org}/{main_repo}/milestones?state=all&per_page=30",
         token,
         per_page=30,
-        requester=requester,
+        requester=actual_requester,
     )
     milestones: dict[str, dict[str, int]] = {}
     for ms in milestones_raw:
@@ -420,7 +450,7 @@ def build_roadmap_snapshot(
         f"{GITHUB_API}/orgs/{org}/repos?per_page=100&type=public",
         token,
         per_page=100,
-        requester=requester,
+        requester=actual_requester,
     )
     active_repos = [r for r in repos_raw if not r.get("archived")]
 
@@ -437,7 +467,7 @@ def build_roadmap_snapshot(
             f"{GITHUB_API}/repos/{org}/{rname}/pulls?state=open&per_page=100",
             token,
             per_page=100,
-            requester=requester,
+            requester=actual_requester,
         )
         r_count = 0
         repo_pr_list: list[dict[str, Any]] = []
@@ -445,8 +475,11 @@ def build_roadmap_snapshot(
             user = pr.get("user") or {}
             if user.get("type") == "Bot":
                 continue
+            head_full = str(((pr.get("head") or {}).get("repo") or {}).get("full_name") or "")
+            base_full = str(((pr.get("base") or {}).get("repo") or {}).get("full_name") or "")
+            same_repo = bool(head_full and base_full and head_full.lower() == base_full.lower())
             assoc = pr.get("author_association")
-            if assoc and assoc not in TRUSTED_ASSOCIATIONS:
+            if not same_repo and assoc not in TRUSTED_ASSOCIATIONS:
                 continue
             st = "draft" if pr.get("draft") else "ready"
             if st == "draft":
@@ -601,6 +634,9 @@ def main(argv: list[str] | None = None) -> int:
     gh_token = os.environ.get("GH_PUBLIC_TOKEN") or os.environ.get("ORG_PROJECT_TOKEN") or os.environ.get("GH_TOKEN") or ""
     try:
         snap = build_roadmap_snapshot(org=args.org, board_snapshot=board_snapshot, token=gh_token)
+    except RoadmapConfigNotFoundError as exc:
+        print(f"::notice::{exc}; skipping live roadmap export until totaldrop#885 merges.")
+        return 0
     except RoadmapSyncError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
