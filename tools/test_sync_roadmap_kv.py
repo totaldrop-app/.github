@@ -14,6 +14,7 @@ import unittest
 
 from sync_roadmap_kv import (
     RoadmapSyncError,
+    _github_get_paginated_json,
     build_roadmap_snapshot,
     content_digest,
     derive_item_status,
@@ -496,6 +497,28 @@ class SyncRoadmapKvTests(unittest.TestCase):
                 rc_ok = main(["--board-snapshot", str(board), "--out", str(out)])
             self.assertEqual(rc_ok, 0)
             self.assertTrue(out.is_file())
+
+    def test_github_get_paginated_json_fails_closed_when_page_cap_is_full(self) -> None:
+        base = "https://api.github.com/repos/totaldrop-app/totaldrop/pulls?state=open&per_page=2"
+        calls: list[str] = []
+
+        def always_full(url: str, **_kwargs: object) -> tuple[int, str]:
+            calls.append(url)
+            return 200, json.dumps([{"n": 1}, {"n": 2}])
+
+        with self.assertRaisesRegex(RoadmapSyncError, "truncated"):
+            _github_get_paginated_json(base, "test", per_page=2, requester=always_full, max_pages=3)
+        self.assertEqual(len(calls), 3)
+
+        pages = {base: [1, 2], f"{base}&page=2": [3, 4], f"{base}&page=3": []}
+
+        def exact_multiple(url: str, **_kwargs: object) -> tuple[int, str]:
+            return 200, json.dumps(pages[url])
+
+        self.assertEqual(
+            _github_get_paginated_json(base, "test", per_page=2, requester=exact_multiple, max_pages=3),
+            [1, 2, 3, 4],
+        )
 
 
 if __name__ == "__main__":
