@@ -473,6 +473,30 @@ class SyncRoadmapKvTests(unittest.TestCase):
                 rc_500 = main(["--board-snapshot", str(board), "--out", str(out)])
             self.assertEqual(rc_500, 1)
 
+            import base64
+            responses = {
+                "https://api.github.com/repos/totaldrop-app/totaldrop/contents/site/roadmap/config.json?ref=main": {
+                    "content": base64.b64encode(json.dumps(SAMPLE_CONFIG).encode("utf-8")).decode("ascii")
+                },
+                "https://api.github.com/repos/totaldrop-app/totaldrop/contents/versions.json?ref=main": {
+                    "content": base64.b64encode(json.dumps(SAMPLE_VERSIONS).encode("utf-8")).decode("ascii")
+                },
+                "https://api.github.com/repos/totaldrop-app/totaldrop/milestones?state=all&per_page=30": [],
+                "https://api.github.com/orgs/totaldrop-app/repos?per_page=100&type=public": [
+                    {"name": "totaldrop", "archived": False, "open_issues_count": 2},
+                ],
+                "https://api.github.com/repos/totaldrop-app/totaldrop/pulls?state=open&per_page=100": [],
+                "https://api.github.com/repos/totaldrop-app/totaldrop/issues/29": {"state": "closed"},
+                "https://api.github.com/repos/totaldrop-app/totaldrop/issues/32": {"state": "open"},
+            }
+            with patch(
+                "sync_roadmap_kv._http_json",
+                side_effect=lambda url, **_kw: (200, json.dumps(responses[url])),
+            ):
+                rc_ok = main(["--board-snapshot", str(board), "--out", str(out)])
+            self.assertEqual(rc_ok, 0)
+            self.assertTrue(out.is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
