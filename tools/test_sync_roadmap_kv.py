@@ -83,6 +83,14 @@ class SyncRoadmapKvTests(unittest.TestCase):
     def test_derive_item_status_priority(self) -> None:
         self.assertEqual(derive_item_status({"default_status": "planned"}, [{"state": "closed"}], []), "done")
         self.assertEqual(
+            derive_item_status({"default_status": "planned"}, [{"state": "closed"}], [{"state": "ready"}]),
+            "in_review",
+        )
+        self.assertEqual(
+            derive_item_status({"default_status": "planned"}, [{"state": "closed"}], [{"state": "draft"}]),
+            "in_progress",
+        )
+        self.assertEqual(
             derive_item_status({"default_status": "planned"}, [{"state": "open"}], [{"state": "ready"}]),
             "in_review",
         )
@@ -90,6 +98,31 @@ class SyncRoadmapKvTests(unittest.TestCase):
             derive_item_status({"default_status": "planned"}, [{"state": "open"}], [{"state": "draft"}]),
             "in_progress",
         )
+
+    def test_milestone_pct_rounds_half_up(self) -> None:
+        responses = {
+            "https://api.github.com/repos/totaldrop-app/totaldrop/milestones?state=all&per_page=30": [
+                {"number": 1, "open_issues": 7, "closed_issues": 1},
+                {"number": 2, "open_issues": 3, "closed_issues": 5},
+            ],
+            "https://api.github.com/orgs/totaldrop-app/repos?per_page=100&type=public": [],
+        }
+
+        def fake_req(url: str, **_kwargs: object) -> tuple[int, str]:
+            self.assertIn(url, responses, f"unexpected URL: {url}")
+            return 200, json.dumps(responses[url])
+
+        snap = build_roadmap_snapshot(
+            org="totaldrop-app",
+            board_snapshot=SAMPLE_BOARD,
+            token="test",
+            config={"org": "totaldrop-app", "main_repo": "totaldrop", "phases": [], "platforms": []},
+            versions_doc=SAMPLE_VERSIONS,
+            requester=fake_req,
+            now=datetime(2026, 12, 20, 0, 0, 0, tzinfo=timezone.utc),
+        )
+        self.assertEqual(snap["milestones"]["1"], {"open": 7, "closed": 1, "pct": 13})
+        self.assertEqual(snap["milestones"]["2"], {"open": 3, "closed": 5, "pct": 63})
 
     def test_build_roadmap_snapshot_filters_bots_and_untrusted_prs(self) -> None:
         responses = {
@@ -287,6 +320,16 @@ class SyncRoadmapKvTests(unittest.TestCase):
                 },
             ),
             ["totaldrop#32"],
+        )
+        self.assertEqual(
+            extract_pr_issue_refs(
+                "totaldrop",
+                {
+                    "title": "fix(ui): polish (#12, #34, totaldrop-core#56)",
+                    "body": "",
+                },
+            ),
+            ["totaldrop#12", "totaldrop#34", "totaldrop-core#56"],
         )
 
     def test_build_roadmap_snapshot_skips_unconfigured_repo_pr_attachment(self) -> None:

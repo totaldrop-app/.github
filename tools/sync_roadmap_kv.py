@@ -249,7 +249,8 @@ def extract_kanban_counts(board_snapshot: dict[str, Any]) -> dict[str, int]:
     return counts
 
 
-TITLE_ISSUE_RE = re.compile(r"\(\s*#(\d{1,9})(?:\s*,|\s*\))")
+TITLE_PAREN_RE = re.compile(r"\(([^()]*#\d+[^()]*)\)")
+PAREN_ISSUE_RE = re.compile(r"(?:(?:totaldrop-app/)?([a-z0-9._-]+))?#(\d{1,9})\b", re.IGNORECASE)
 
 
 def extract_pr_issue_refs(repo_name: str, pr: dict[str, Any]) -> list[str]:
@@ -282,13 +283,15 @@ def extract_pr_issue_refs(repo_name: str, pr: dict[str, Any]) -> list[str]:
 
     fallback = _collect(FALLBACK_LINK_ISSUE_RE, body)
     seen_fb = set(fallback)
-    for match in TITLE_ISSUE_RE.finditer(title):
-        num = int(match.group(1))
-        if num > 0:
-            ref = f"{repo_name.lower()}#{num}"
-            if ref not in seen_fb:
-                seen_fb.add(ref)
-                fallback.append(ref)
+    for paren in TITLE_PAREN_RE.finditer(title):
+        for match in PAREN_ISSUE_RE.finditer(paren.group(1)):
+            repo = (match.group(1) or repo_name).lower()
+            num = int(match.group(2))
+            if num > 0:
+                ref = f"{repo}#{num}"
+                if ref not in seen_fb:
+                    seen_fb.add(ref)
+                    fallback.append(ref)
     return fallback
 
 
@@ -297,16 +300,16 @@ def derive_item_status(
     issues: list[dict[str, Any]],
     prs: list[dict[str, Any]],
 ) -> str:
+    if any(p.get("state") == "ready" for p in prs):
+        return "in_review"
+    if any(p.get("state") == "draft" for p in prs):
+        return "in_progress"
     if (
         item_cfg.get("done_when_issues_closed", True) is not False
         and issues
         and all(i.get("state") == "closed" for i in issues)
     ):
         return "done"
-    if any(p.get("state") == "ready" for p in prs):
-        return "in_review"
-    if any(p.get("state") == "draft" for p in prs):
-        return "in_progress"
     return str(item_cfg.get("default_status") or "planned")
 
 
@@ -450,7 +453,7 @@ def build_roadmap_snapshot(
         milestones[str(ms["number"])] = {
             "open": opened,
             "closed": closed,
-            "pct": round((closed / total) * 100) if total > 0 else 0,
+            "pct": (200 * closed + total) // (2 * total) if total > 0 else 0,
         }
 
     repos_raw = _github_get_paginated_json(
