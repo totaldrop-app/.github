@@ -58,9 +58,10 @@ these rules without exception:
        checks defined in `.github/workflows/ci.yml`, plus
        `python3 -m unittest discover -s tools -p "test_*.py" -v`.
    - **In Rust workspace repositories (`totaldrop`, `totaldrop-core`, `totaldrop-servers`,
-     `totaldrop-linux`, `totaldrop-android`, `totaldrop-cli`, `totaldrop-bsd`,
+     `totaldrop-linux`, `totaldrop-android`, `totaldrop-cli`,
      `totaldrop-fuzz`, `totaldrop-windows`, `totaldrop-macos`, `totaldrop-ios`,
-     `totaldrop-tvos`, `totaldrop-watchos`, `totaldrop-visionos`, legacy combined
+     `totaldrop-ipados`, `totaldrop-tvos`, `totaldrop-wearos`, `totaldrop-watchos`,
+     `totaldrop-visionos`, legacy combined
      `totaldrop-cli-bsd`, `totaldrop-formal-fuzz`, `totaldrop-ios-tvos` until
      migration completes, and reserved `totaldrop-web-wasm` — each carries a root
      `Cargo.toml` workspace for core or FFI crates; `totaldrop-formal`,
