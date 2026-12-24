@@ -5,7 +5,7 @@ name: Project Board Snapshot
 
 on:
   # `issues` events fire only for issues in `totaldrop-app/.github`.
-  # Milestones, releases, and the other 12 organization repositories rely on
+  # Milestones, releases, and all other organization repositories rely on
   # `repository_dispatch` (`sync-project-board`) or the 15-minute `schedule`
   # cron below.
   issues:
