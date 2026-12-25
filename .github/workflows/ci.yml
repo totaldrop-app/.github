@@ -18,8 +18,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  CI:
-    name: CI
+  governance:
+    name: Governance & Metadata
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -98,3 +98,79 @@ jobs:
           PY
       - name: Run organization tool unit tests
         run: python3 -m unittest discover -s tools -p "test_*.py" -v
+
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Commits to scan
+        id: range
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          case $EVENT in
+            pull_request) base=HEAD^1 ;;
+            push) base=$BEFORE ;;
+            merge_group) base=$MERGE_GROUP_BASE ;;
+            *) base= ;;
+          esac
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            range=$base..HEAD
+          else
+            base=HEAD range=HEAD
+          fi
+          echo "Scanning $range"
+          { echo "BASE=$base"; echo "RANGE=$range"; } >>"$GITHUB_ENV"
+      - name: No signing keys, key.properties or .gitleaksignore
+        run: |
+          set -euo pipefail
+          scanned=$RUNNER_TEMP/scanned-files.z
+          matches=$RUNNER_TEMP/matched-files.z
+          trap 'rm -f "$scanned" "$matches"' EXIT
+          { git ls-files -z
+            git -c core.quotePath=false log -m --format= --name-only -z --no-renames --diff-filter=d "$RANGE"
+          } >"$scanned"
+          rc=0
+          grep -ziE '(^|/)(key\.properties|\.gitleaksignore)$|\.(jks|keystore|p12|pfx|pepk)$' "$scanned" >"$matches" || rc=$?
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then
+            exit "$rc"
+          fi
+          if [ -s "$matches" ]; then
+            tr '\0' '\n' <"$matches" | sort -u
+            echo "::error::Signing keys, key.properties, and .gitleaksignore must never be committed (AGENTS.md)."
+            exit 1
+          fi
+      - name: gitleaks
+        if: ${{ !cancelled() && steps.range.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          cfg=$RUNNER_TEMP/gitleaks
+          mkdir -p "$cfg"
+          if ! git show "$BASE:.gitleaks.toml" >"$cfg/gitleaks.toml" 2>/dev/null; then
+            printf '[extend]\nuseDefault = true\n' >"$cfg/gitleaks.toml"
+          fi
+          docker run --rm --volume "$PWD/.git:/repo/.git:ro" --volume "$cfg:/cfg:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9 \
+            git --no-banner --redact --verbose --config /cfg/gitleaks.toml \
+            --gitleaks-ignore-path /cfg --ignore-gitleaks-allow \
+            --log-opts="--diff-merges=first-parent --text $RANGE" /repo
+
+  gate:
+    name: CI
+    if: always()
+    needs: [governance, secrets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          jq -e 'all(.[]; .result == "success")' <<<"$NEEDS" >/dev/null
