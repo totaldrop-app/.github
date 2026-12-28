@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The TotalDrop Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 name: Sub-Platform × Architecture Package Unit
 description: Track a specific package format (deb, rpm, tar.gz, arch, msix, dmg, apk, ipa, pkg) and CPU target (x86_64, arm64, riscv64)
 title: "[Pkg]: "

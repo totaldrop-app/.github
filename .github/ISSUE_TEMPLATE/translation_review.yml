@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The TotalDrop Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 name: 35-Language Translation Review
 description: Native-speaker audit of one of TotalDrop's 35 supported languages (l10n/status.json)
 title: "[L10n]: Native review for "

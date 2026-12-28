@@ -71,7 +71,7 @@ Every platform, packaging format, formal verifier, and fuzzing suite lives in it
 
 | Layer | Repository | Scope &amp; Stack | Status |
 | :--- | :--- | :--- | :--- |
-| `core` | **[`totaldrop-core`](https://github.com/totaldrop-app/totaldrop-core)** | Shared Rust TD0 protocol (`CPace`, `Noise XXpsk3`, `ML-KEM-768`), Ghost Ring primitives, 35-language `l10n/` SSOT &amp; canonical `docs/` | `● BETA` |
+| `core` | **[`totaldrop-core`](https://github.com/totaldrop-app/totaldrop-core)** | Shared Rust TD0 protocol (`CPace`, `Noise XXpsk3`, `ML-KEM-768`), planned Ghost Ring architecture (ADR 0013), 35-language `l10n/` SSOT &amp; canonical `docs/` | `● BETA` |
 | `security` | **[`totaldrop-formal`](https://github.com/totaldrop-app/totaldrop-formal)** | Tamarin Prover symbolic proofs (protocol models, lemmas, and regression mutants verified in CI) | `○ SPLIT` |
 | `security` | **[`totaldrop-fuzz`](https://github.com/totaldrop-app/totaldrop-fuzz)** | Continuous `cargo-fuzz` harnesses for wire, protocol, path, IPC &amp; platform parsers | `○ SPLIT` |
 | `infra` | **[`totaldrop-servers`](https://github.com/totaldrop-app/totaldrop-servers)** | Cloudflare Rendezvous &amp; Relay Workers + self-hosted Rust servers (`x86_64`, `arm64`) | `● PROD` |
@@ -126,7 +126,7 @@ gh attestation verify <package-file> --repo totaldrop-app/totaldrop
 | `Transport` | `QUIC` (TLS 1.3 with pinned raw public keys) + automatic fallback over an encrypted zero-knowledge relay |
 | `Post-Quantum KEX` | `Noise XXpsk3` + `ML-KEM-768` (FIPS 203), seeded with the CPace pre-shared key |
 | `Payload &amp; KDF` | `ChaCha20-Poly1305` `STREAM` authenticated 1 MiB chunks (`16`-byte Poly1305 tag) + domain-separated `BLAKE3` (`Purpose`-scoped contexts) + 4-word SAS |
-| `Ghost Ring` | Serverless device-ring accounts using hybrid `Ed25519` + `ML-DSA-65` signatures ([ADR 0013](https://github.com/totaldrop-app/totaldrop-core/blob/main/docs/decisions/0013-ghost-ring-accounts.md)) |
+| `Ghost Ring` | Planned ([ADR 0013](https://github.com/totaldrop-app/totaldrop-core/blob/main/docs/decisions/0013-ghost-ring-accounts.md), pre-implementation Tamarin proofs): serverless device-ring accounts using hybrid `Ed25519` + `ML-DSA-65` signatures |
 | `Memory &amp; I/O Safety` | `unsafe_code = "forbid"` in Rust protocol crates, `zeroize` / `ZeroizeOnDrop` on key material and handshake secrets, strict receiver path confinement, Bidi/control-char sanitization |
 | `Formal Proofs` | Tamarin Prover symbolic models, security lemmas, and regression mutants verified automatically in CI (`totaldrop/formal/`, migrating to `totaldrop-formal`) |
 | `Continuous Fuzzing` | Continuous `cargo-fuzz` harnesses (`code`, `message`, `path`, `portmap`, `relay`, `wire`, plus platform IPC/URI parsers in `totaldrop-fuzz`) |
@@ -174,9 +174,9 @@ English and Turkish are native-speaker reviewed; the remaining 33 languages are 
 
 | Scope | License | Rationale |
 | :--- | :--- | :--- |
-| Protocol libraries (`totaldrop-crypto`, `totaldrop-proto`, `totaldrop-core`, `totaldrop-l10n`), `totaldrop-fuzz`, and `l10n/` | `MIT OR Apache-2.0` | Anyone can implement a compatible client or library without license friction |
-| Client apps (`totaldrop-cli`, Linux, Android, Windows, Apple, Wearables, TV, Spatial, BSD), `totaldrop-formal`, packaging &amp; `totaldrop-site` | `GPL-3.0-or-later` | Keeps TotalDrop apps and derived clients free software (bundled fonts: `OFL-1.1`) |
-| Rendezvous &amp; relay servers (`totaldrop-servers`) | `AGPL-3.0-or-later` | Ensures modified hosted servers publish their source code |
+| Protocol libraries (`totaldrop-crypto`, `totaldrop-proto`, `totaldrop-core`, `totaldrop-l10n`), core-only `totaldrop/fuzz/`, and `l10n/` | `MIT OR Apache-2.0` | Anyone can implement a compatible client or library without license friction |
+| Client apps (`totaldrop-cli`, Linux, Android, Windows, Apple, Wearables, TV, Spatial, BSD), `totaldrop-formal`, `totaldrop-formal-fuzz/fuzz/` (links GPL bridges), packaging &amp; `totaldrop-site` | `GPL-3.0-or-later` | Keeps TotalDrop apps and derived clients free software (bundled fonts: `OFL-1.1`) |
+| Rendezvous, relay &amp; mail servers (`totaldrop-servers`, `totaldrop/server/`, `totaldrop/server/fuzz/`) | `AGPL-3.0-or-later` | Ensures modified hosted servers publish their source code |
 
 All engineering, issues, pull requests, and reviews across `totaldrop-app` run **100% in English** ([ADR 0019](https://github.com/totaldrop-app/totaldrop-core/blob/main/docs/decisions/0019-english-by-default.md)), tracked publicly on the [TotalDrop Organization Kanban Board](https://github.com/orgs/totaldrop-app/projects/1). Every merge to `main` requires passing `CI` and explicit Co-Maintainer approval (`@ozdil` / `@sadikkuzu`) with zero direct pushes or bypass actors ([GOVERNANCE.md](https://github.com/totaldrop-app/.github/blob/main/GOVERNANCE.md)).
 

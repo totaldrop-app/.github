@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The TotalDrop Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 name: Bug Report
 description: Report a reproducible defect in a TotalDrop client, CLI, server, or package
 title: "[Bug]: "
