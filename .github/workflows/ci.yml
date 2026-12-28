@@ -38,8 +38,11 @@ jobs:
               "CODE_OF_CONDUCT.md",
               "CONTRIBUTING.md",
               "GOVERNANCE.md",
+              "REUSE.toml",
+              "LICENSES/GPL-3.0-or-later.txt",
               "SECURITY.md",
               "profile/README.md",
+              "tools/check-spdx.sh",
               ".github/CODEOWNERS",
               ".github/PULL_REQUEST_TEMPLATE.md",
               ".github/ISSUE_TEMPLATE/config.yml",
@@ -88,14 +91,12 @@ jobs:
                       f"Issue form {yml_path} 'body' must be a non-empty list"
                   )
 
-          for checked in sorted(Path("tools").glob("*.py")) + workflow_files:
-              top = "\n".join(checked.read_text(encoding="utf-8").splitlines()[:6])
-              assert "SPDX-FileCopyrightText:" in top and "SPDX-License-Identifier:" in top, (
-                  f"Missing SPDX header in top 6 lines of {checked}"
-              )
-
-          print("All organization governance files, CODEOWNERS, SPDX headers, and YAML templates validated.")
+          print("All organization governance files, CODEOWNERS, REUSE files, and YAML templates validated.")
           PY
+      - name: Check SPDX headers
+        run: ./tools/check-spdx.sh
+      - name: Check REUSE compliance
+        run: docker run --rm --volume "$PWD:/data:ro" fsfe/reuse:6.2.0@sha256:85462a75c0f8efda09ddd190b92816b70e7662577c8427429e11e1b9f25a992e lint
       - name: Run organization tool unit tests
         run: python3 -m unittest discover -s tools -p "test_*.py" -v
 
