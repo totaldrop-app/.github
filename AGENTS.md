@@ -58,20 +58,22 @@ these rules without exception:
        checks defined in `.github/workflows/ci.yml`, plus
        `python3 -m unittest discover -s tools -p "test_*.py" -v`.
    - **In Rust workspace repositories (`totaldrop`, `totaldrop-core`, `totaldrop-servers`,
-     `totaldrop-linux`, `totaldrop-android`, `totaldrop-cli`,
-     `totaldrop-fuzz`, `totaldrop-windows`, `totaldrop-macos`, `totaldrop-ios`,
-     `totaldrop-ipados`, `totaldrop-tvos`, `totaldrop-wearos`, `totaldrop-watchos`,
-     `totaldrop-visionos`, legacy combined
-     `totaldrop-cli-bsd`, `totaldrop-formal-fuzz`, `totaldrop-ios-tvos` until
-     migration completes, and reserved `totaldrop-web-wasm` — each carries a root
-     `Cargo.toml` workspace for core or FFI crates; `totaldrop-formal`,
-     `totaldrop-site`, and `totaldrop-app/.github` are non-Rust repos):**
+     `totaldrop-linux`, `totaldrop-android`, `totaldrop-android-tv`, `totaldrop-windows`,
+     `totaldrop-macos`, `totaldrop-ios`, `totaldrop-ipados`, `totaldrop-tvos`,
+     `totaldrop-wearos`, `totaldrop-cli`, `totaldrop-fuzz`, `totaldrop-watchos`,
+     `totaldrop-visionos` (each of the last four once its root `Cargo.toml` lands),
+     legacy combined `totaldrop-cli-bsd`, `totaldrop-formal-fuzz`,
+     `totaldrop-ios-tvos` until migration completes, and reserved `totaldrop-web-wasm`
+     — each carries (or will carry) a root `Cargo.toml` workspace for core, server,
+     CLI, fuzzing, or FFI crates; `totaldrop-formal`, `totaldrop-site`,
+     `totaldrop-freebsd`, `totaldrop-openbsd`, `homebrew-tap`, and
+     `totaldrop-app/.github` are non-Rust repos):**
      - `cargo fmt --all -- --check`
      - `cargo clippy --workspace --all-targets --locked -- -D warnings`
      - `cargo test --workspace --locked`
      - `./tools/check-spdx.sh` (every new `.rs`, `.ts`, `.js`, `.mjs`, `.sh`,
-       `.py`, `.css` file must include `SPDX-FileCopyrightText` and
-       `SPDX-License-Identifier` in its top 6 lines).
+       `.py`, `.css`, and `.html` file where checked must include
+       `SPDX-FileCopyrightText` and `SPDX-License-Identifier` in its top 6 lines).
    - **Across all repositories:**
      - Never commit signing keys or tokens, never add entries to `.gitleaksignore`
        to allowlist real secrets or silence valid scanner findings, and never probe
